@@ -42,7 +42,9 @@ if (mongoCFUri) {
 
 console.log("Using Mongo URI " + mongoUri);
 
-mongoose.connect(mongoUri);
+mongoose.connect(mongoUri).catch(function (err) {
+  console.log('error connecting to MongoDB', err);
+});
 
 User = mongoose.model('User');
 mongoose.connection.once('open', function () {
