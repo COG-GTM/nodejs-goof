@@ -253,9 +253,15 @@ exports.import = function (req, res, next) {
     importedFileType = { ext: "txt", mime: "text/plain" };
   }
   if (importedFileType["mime"] === zipFileExt["mime"]) {
-    var zip = AdmZip(importFile.data);
     var extracted_path = path.resolve("/tmp/extracted_files");
-    var entries = zip.getEntries();
+    var zip, entries;
+    try {
+      zip = new AdmZip(importFile.data);
+      entries = zip.getEntries();
+    } catch (e) {
+      res.status(400).send('Invalid archive.');
+      return;
+    }
     var unsafeEntry = entries.some(function (entry) {
       var entryPath = path.resolve(extracted_path, entry.entryName.replace(/\\/g, '/'));
       return entryPath !== extracted_path && entryPath.indexOf(extracted_path + path.sep) !== 0;
