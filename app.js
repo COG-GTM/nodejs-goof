@@ -78,15 +78,16 @@ var escapeHtml = function (s) {
 };
 var isSafeUrl = function (href) {
   var url = String(href || '').replace(/[\u0000-\u0020]/g, '');
-  if (/^(https?:|mailto:)/i.test(url)) return true;
+  if (/^(https?:|mailto:|tel:)/i.test(url)) return true;
   return !/[:&]/.test(url.split(/[\/\\?#]/)[0]);
 };
 var markdown = new Marked({
   tokenizer: {
-    table: function () { return undefined; }
+    table: function () { return undefined; },
+    html: function () { return undefined; },
+    tag: function () { return undefined; }
   },
   renderer: {
-    html: function (token) { return escapeHtml(token.text); },
     link: function (token) { return isSafeUrl(token.href) ? false : this.parser.parseInline(token.tokens); },
     image: function (token) { return isSafeUrl(token.href) ? false : escapeHtml(token.text); }
   }
