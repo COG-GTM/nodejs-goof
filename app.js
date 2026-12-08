@@ -81,6 +81,8 @@ var isSafeUrl = function (href) {
   if (/^(https?:|mailto:|tel:)/i.test(url)) return true;
   return !/[:&]/.test(url.split(/[\/\\?#]/)[0]);
 };
+// marked's emphasis parsing is quadratic; longer todos render as escaped plain text
+var MAX_MARKDOWN_LENGTH = 1000;
 var markdown = new Marked({
   gfm: false, // GFM off: its autolink and emphasis paths are quadratic (stored DoS); also disables tables
   tokenizer: {
@@ -93,10 +95,14 @@ var markdown = new Marked({
   }
 });
 app.locals.marked = function (src) {
+  var text = String(src);
+  if (text.length > MAX_MARKDOWN_LENGTH) {
+    return '<p>' + escapeHtml(text) + '</p>';
+  }
   try {
-    return markdown.parse(src);
+    return markdown.parse(text);
   } catch (e) {
-    return '<p>' + escapeHtml(src) + '</p>';
+    return '<p>' + escapeHtml(text) + '</p>';
   }
 };
 
