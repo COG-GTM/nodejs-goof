@@ -18,7 +18,7 @@ var methodOverride = require('method-override');
 var logger = require('morgan');
 var errorHandler = require('errorhandler');
 var optional = require('optional');
-var marked = require('marked');
+var { Marked } = require('marked');
 var fileUpload = require('express-fileupload');
 var dust = require('dustjs-linkedin');
 var dustHelpers = require('dustjs-helpers');
@@ -72,8 +72,39 @@ app.use('/users', routesUsers)
 app.use(st({ path: './public', url: '/public' }));
 
 // Add the option to output (sanitized!) markdown
-marked.setOptions({ sanitize: true });
-app.locals.marked = marked;
+var escapeHtml = function (s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+};
+var isSafeUrl = function (href) {
+  var url = String(href || '').replace(/[\u0000-\u0020]/g, '');
+  if (/^(https?:|mailto:|tel:)/i.test(url)) return true;
+  return !/[:&]/.test(url.split(/[\/\\?#]/)[0]);
+};
+// marked's emphasis parsing is quadratic; longer todos render as escaped plain text
+var MAX_MARKDOWN_LENGTH = 1000;
+var markdown = new Marked({
+  gfm: false, // GFM off: its autolink and emphasis paths are quadratic (stored DoS); also disables tables
+  tokenizer: {
+    html: function () { return undefined; },
+    tag: function () { return undefined; }
+  },
+  renderer: {
+    link: function (token) { return isSafeUrl(token.href) ? false : this.parser.parseInline(token.tokens); },
+    image: function (token) { return isSafeUrl(token.href) ? false : escapeHtml(token.text); }
+  }
+});
+app.locals.marked = function (src) {
+  var text = String(src);
+  if (text.length > MAX_MARKDOWN_LENGTH) {
+    return '<p>' + escapeHtml(text) + '</p>';
+  }
+  try {
+    return markdown.parse(text);
+  } catch (e) {
+    return '<p>' + escapeHtml(text) + '</p>';
+  }
+};
 
 // development only
 if (app.get('env') == 'development') {
