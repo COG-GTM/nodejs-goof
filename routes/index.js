@@ -15,6 +15,7 @@ var validator = require('validator');
 var fileType = require('file-type');
 var AdmZip = require('adm-zip');
 var fs = require('fs');
+var path = require('path');
 
 // prototype-pollution
 var _ = require('lodash');
@@ -252,9 +253,32 @@ exports.import = function (req, res, next) {
     importedFileType = { ext: "txt", mime: "text/plain" };
   }
   if (importedFileType["mime"] === zipFileExt["mime"]) {
-    var zip = AdmZip(importFile.data);
-    var extracted_path = "/tmp/extracted_files";
-    zip.extractAllTo(extracted_path, true);
+    var extracted_path = path.resolve("/tmp/extracted_files");
+    var zip, entries;
+    try {
+      zip = new AdmZip(importFile.data);
+      entries = zip.getEntries();
+    } catch (e) {
+      res.status(400).send('Invalid archive.');
+      return;
+    }
+    var unsafeEntry = entries.some(function (entry) {
+      var entryPath = path.resolve(extracted_path, entry.entryName.replace(/\\/g, '/'));
+      return entryPath !== extracted_path && entryPath.indexOf(extracted_path + path.sep) !== 0;
+    });
+    if (unsafeEntry) {
+      res.status(400).send('Invalid archive: entry path outside extraction directory.');
+      return;
+    }
+    fs.mkdirSync(extracted_path, { recursive: true });
+    if (fs.lstatSync(extracted_path).isSymbolicLink()) {
+      res.status(500).send('Extraction directory must not be a symlink.');
+      return;
+    }
+    entries.forEach(function (entry) {
+      if (entry.isDirectory) return;
+      zip.extractEntryTo(entry, extracted_path, true, true);
+    });
     data = "No backup.txt file found";
     fs.readFile('backup.txt', 'ascii', function (err, data) {
       if (!err) {
