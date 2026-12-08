@@ -92,7 +92,13 @@ var markdown = new Marked({
     image: function (token) { return isSafeUrl(token.href) ? false : escapeHtml(token.text); }
   }
 });
-app.locals.marked = function (src) { return markdown.parse(src); };
+app.locals.marked = function (src) {
+  try {
+    return markdown.parse(src);
+  } catch (e) {
+    return '<p>' + escapeHtml(src) + '</p>';
+  }
+};
 
 // development only
 if (app.get('env') == 'development') {
