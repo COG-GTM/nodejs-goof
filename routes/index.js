@@ -265,6 +265,7 @@ exports.import = function (req, res, next) {
       return;
     }
     entries.forEach(function (entry) {
+      if (entry.isDirectory) return;
       zip.extractEntryTo(entry, extracted_path, true, true);
     });
     data = "No backup.txt file found";
