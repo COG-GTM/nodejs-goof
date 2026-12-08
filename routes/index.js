@@ -270,6 +270,11 @@ exports.import = function (req, res, next) {
       res.status(400).send('Invalid archive: entry path outside extraction directory.');
       return;
     }
+    fs.mkdirSync(extracted_path, { recursive: true });
+    if (fs.lstatSync(extracted_path).isSymbolicLink()) {
+      res.status(500).send('Extraction directory must not be a symlink.');
+      return;
+    }
     entries.forEach(function (entry) {
       if (entry.isDirectory) return;
       zip.extractEntryTo(entry, extracted_path, true, true);
