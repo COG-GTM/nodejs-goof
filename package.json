@@ -7,6 +7,9 @@
     "type": "git",
     "url": "https://github.com/Snyk/snyk-todo-list-demo-app/"
   },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "NODE_OPTIONS=--openssl-legacy-provider nodemon ./app.js",
     "start": "NODE_OPTIONS=--openssl-legacy-provider node app.js",
