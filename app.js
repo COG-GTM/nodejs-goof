@@ -82,8 +82,8 @@ var isSafeUrl = function (href) {
   return !/[:&]/.test(url.split(/[\/\\?#]/)[0]);
 };
 var markdown = new Marked({
+  gfm: false, // GFM off: its autolink and emphasis paths are quadratic (stored DoS); also disables tables
   tokenizer: {
-    table: function () { return undefined; },
     html: function () { return undefined; },
     tag: function () { return undefined; }
   },
