@@ -1,0 +1,312 @@
+{
+  "repo_notes": [
+    {
+      "content": "Say Goodbye at the end of each page."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "Introduce the Goof vulnerable demo application, its purpose as a security testing platform, and high-level architecture",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Application Architecture",
+      "purpose": "Describe the core application structure, including the Express server, routing, and request/response flow",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Express Server Configuration",
+      "purpose": "Detail how app.js initializes and configures the Express application, including middleware stack and view engines",
+      "parent": "Application Architecture",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Routing and Endpoints",
+      "purpose": "Document all HTTP endpoints, route handlers, and request processing logic in routes/index.js",
+      "parent": "Application Architecture",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "View Templates",
+      "purpose": "Explain the multi-engine templating system (EJS, Dust, Handlebars) and view file structure",
+      "parent": "Application Architecture",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Database Layer",
+      "purpose": "Describe the polyglot persistence architecture using both MongoDB (Mongoose) and MySQL (TypeORM)",
+      "parent": "Application Architecture",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Deployment Options",
+      "purpose": "Overview of different deployment methods: local development, Docker, Heroku, and CloudFoundry",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Docker Deployment",
+      "purpose": "Detail the Docker containerization setup using Dockerfile and docker-compose.yml",
+      "parent": "Deployment Options",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Cloud Platform Deployment",
+      "purpose": "Explain deployment to Heroku and CloudFoundry using app.json configuration",
+      "parent": "Deployment Options",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Local Development Setup",
+      "purpose": "Guide for running the application locally with npm scripts and MongoDB",
+      "parent": "Deployment Options",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Security Vulnerabilities",
+      "purpose": "Comprehensive overview of intentional vulnerabilities in the application for security demonstration",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Dependency Vulnerabilities",
+      "purpose": "Document vulnerable npm packages and their security issues (mongoose, st, ms, marked, lodash, etc.)",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Code-Level Vulnerabilities",
+      "purpose": "Detail vulnerabilities in custom application code: NoSQL injection, command injection, XSS, code injection, etc.",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "NoSQL Injection",
+      "purpose": "Explain the NoSQL injection vulnerability in the /login endpoint",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Command Injection",
+      "purpose": "Detail command injection in /create endpoint via ImageMagick and shell execution",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Code Injection and Path Traversal",
+      "purpose": "Explain code injection via template layout parameter and path traversal in /account_details",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Cross-Site Scripting (XSS)",
+      "purpose": "Document XSS vulnerabilities in /admin endpoint and marked library usage",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Zip Slip Vulnerability",
+      "purpose": "Detail the directory traversal vulnerability in the /import file upload endpoint",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Prototype Pollution",
+      "purpose": "Explain prototype pollution vulnerability in chat system using lodash merge",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Security Misconfigurations",
+      "purpose": "Document hardcoded credentials, insecure session management, and HTTP usage",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Exploit Demonstrations",
+      "purpose": "Reference the exploit scripts and files provided for testing vulnerabilities",
+      "parent": "Security Vulnerabilities",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Security Scanning Integration",
+      "purpose": "Overview of automated security scanning using Snyk and GitHub CodeQL",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Snyk Security Testing",
+      "purpose": "Detail Snyk Open Source and Snyk Code integration for vulnerability detection",
+      "parent": "Security Scanning Integration",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "GitHub CodeQL Analysis",
+      "purpose": "Explain CodeQL workflow for semantic code analysis",
+      "parent": "Security Scanning Integration",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "SARIF Reports",
+      "purpose": "Document the SARIF report format and how security findings are reported",
+      "parent": "Security Scanning Integration",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Development Workflow",
+      "purpose": "Guide to development processes, dependency management, and CI/CD pipeline",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Dependencies and Package Management",
+      "purpose": "Explain package.json, package-lock.json, and npm dependency management",
+      "parent": "Development Workflow",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Build Scripts and Commands",
+      "purpose": "Detail npm scripts for development, building, testing, and cleanup",
+      "parent": "Development Workflow",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "CI/CD Pipeline",
+      "purpose": "Document GitHub Actions workflows for automated testing and security scanning",
+      "parent": "Development Workflow",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Version Control Configuration",
+      "purpose": "Explain .gitignore patterns and what files are excluded from version control",
+      "parent": "Development Workflow",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    },
+    {
+      "title": "Glossary",
+      "purpose": "Definitions of codebase-specific terms, jargon, and abbreviations used throughout the Goof application and its security demonstrations",
+      "page_notes": [
+        {
+          "content": ""
+        }
+      ]
+    }
+  ]
+}
