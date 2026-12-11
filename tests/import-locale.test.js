@@ -18,6 +18,14 @@ mongoose.model('Todo').prototype.save = function (cb) {
   cb(null, { content: String(this.content) }, 1);
 };
 
+var moment = require('moment');
+var localeCalls = [];
+var originalLocale = moment.locale;
+moment.locale = function (name) {
+  if (name !== undefined) localeCalls.push(name);
+  return originalLocale.apply(this, arguments);
+};
+
 var routes = require('../routes');
 
 var app = express();
@@ -60,6 +68,8 @@ tap.test('import does not require files outside moment/locale', function (t) {
   var csv = [
     'b,2020-01-01,fr,dddd',
     'c,2020-01-01,en_GB,MMMM',
+    'd,2020-01-01,fr-CA-extra,dddd',
+    'e,2020-01-01,x-pseudo,YYYY',
     'a,2020-01-01,' + traversal + ',YYYY',
   ].join('\n');
 
@@ -68,7 +78,9 @@ tap.test('import does not require files outside moment/locale', function (t) {
       server.close();
       t.equal(res.statusCode, 302, 'import redirects');
       t.notOk(fs.existsSync(marker), 'uploaded evil.js was not executed');
-      t.same(saved, ['b [mercredi]', 'c [January]', 'a [2020]'], 'valid locales still format dates');
+      t.same(localeCalls, ['fr', 'en-gb', 'fr-ca', 'x-pseudo'], 'only shipped locales reach moment.locale');
+      t.same(saved, ['b [mercredi]', 'c [January]', 'd [mercredi]', 'e [2020]', 'a [2020]'],
+        'valid locales still format dates');
       fs.rmSync(dir, { recursive: true, force: true });
       t.end();
     });

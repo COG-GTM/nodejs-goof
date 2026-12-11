@@ -15,6 +15,7 @@ var validator = require('validator');
 var fileType = require('file-type');
 var AdmZip = require('adm-zip');
 var fs = require('fs');
+var path = require('path');
 
 // prototype-pollution
 var _ = require('lodash');
@@ -234,7 +235,11 @@ exports.current_user = function (req, res, next) {
   next();
 };
 
-var LOCALE_PATTERN = /^[a-z]{1,3}([-_][a-z0-9]{2,4})?$/i;
+var KNOWN_LOCALES = ['en'].concat(
+  fs.readdirSync(path.join(path.dirname(require.resolve('moment')), 'locale'))
+    .filter(function (file) { return path.extname(file) === '.js'; })
+    .map(function (file) { return path.basename(file, '.js'); })
+);
 
 function isBlank(str) {
   return (!str || /^\s*$/.test(str));
@@ -277,10 +282,14 @@ exports.import = function (req, res, next) {
     var item = what;
     if (!isBlank(what)) {
       if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
-        // moment.locale() turns the name into a require() path, so only accept locale identifiers
-        if (LOCALE_PATTERN.test(locale)) {
+        // moment.locale() turns unknown names into require() paths, so only pass locales moment ships
+        var subtags = locale.toLowerCase().replace(/_/g, '-').split('-');
+        while (subtags.length && KNOWN_LOCALES.indexOf(subtags.join('-')) === -1) {
+          subtags.pop();
+        }
+        if (subtags.length) {
           console.log('setting locale ' + parts[1]);
-          moment.locale(locale);
+          moment.locale(subtags.join('-'));
         } else {
           console.log('ignoring invalid locale ' + JSON.stringify(locale));
         }
