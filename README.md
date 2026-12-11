@@ -28,6 +28,13 @@ You can also run the MongoDB server individually via Docker, such as:
 docker run --rm -p 27017:27017 mongo:3
 ```
 
+## Running the regression tests
+```bash
+npm install
+npm run test:unit
+```
+Runs the [tap](https://node-tap.org/) tests in `tests/*.test.js` (currently the Zip Slip regression test for `POST /import`). They need no MongoDB; the test writes under `/tmp/extracted_files`. `npm test` still runs `snyk test`.
+
 ## Running with docker-compose
 ```bash
 docker-compose up --build
