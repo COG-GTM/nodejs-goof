@@ -32,7 +32,7 @@ module.exports = {
   // True when extracting `entryName` under `root` can only write inside `root`.
   isSafeArchiveEntry : function ( root, entryName ){
     var base     = path.resolve( root );
-    var segments = String( entryName ).split( /[\\/]+/ );
+    var segments = String( entryName ).split( /[\\/]+/ ).filter( function ( s ){ return s && s !== '.'; });
     var current  = base;
     var target;
 
