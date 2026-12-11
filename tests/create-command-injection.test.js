@@ -51,6 +51,8 @@ function create(content) {
   });
 }
 
+// Payloads with a space are not well-formed URLs and must never reach identify.
+// The ${IFS} payload is a valid URL, so it reaches identify as a literal argument.
 var payloads = [
   function (m) { return 'http://example.com/a.png;touch ' + m; },
   function (m) { return 'http://example.com/a.png|touch ' + m; },
@@ -70,6 +72,11 @@ payloads.forEach(function (payload, i) {
       t.equal(Buffer.from(res.body, 'base64').toString(), content, 'todo content stored unchanged');
       t.notOk(fs.existsSync(marker), 'injected command did not run');
       t.notOk(calls.some(function (c) { return c.name === 'exec'; }), 'no shell exec used');
+      if (payload(marker).indexOf(' ') !== -1) {
+        t.equal(calls.length, 0, 'malformed url does not invoke identify');
+      } else {
+        t.same(calls[0].args.slice(0, 2), ['identify', [payload(marker)]], 'url passed as a single argument');
+      }
     });
   });
 });
@@ -83,6 +90,14 @@ tap.test('legitimate image url is passed to identify as a single argument', func
     t.equal(calls.length, 1);
     t.equal(calls[0].name, 'execFile');
     t.equal(calls[0].args[0], 'identify');
+    t.same(calls[0].args[1], [url]);
+  });
+});
+
+tap.test('extra whitespace before the title still invokes identify', function (t) {
+  var url = 'http://127.0.0.1:1/img.png';
+  return create('![alt text](' + url + '  "title")').then(function () {
+    t.equal(calls.length, 1);
     t.same(calls[0].args[1], [url]);
   });
 });
