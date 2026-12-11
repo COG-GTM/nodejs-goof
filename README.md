@@ -33,7 +33,7 @@ docker run --rm -p 27017:27017 mongo:3
 npm install
 npm run test:unit
 ```
-Runs the [tap](https://node-tap.org/) tests in `tests/*.test.js` (currently the Zip Slip regression test for `POST /import`). They need no MongoDB; the test writes under `/tmp/extracted_files`. `npm test` still runs `snyk test`.
+Requires Node.js 18+ (the test uses the built-in `fetch` and `FormData`). Runs the [tap](https://node-tap.org/) tests in `tests/*.test.js` (currently the Zip Slip regression test for `POST /import`). They need no MongoDB; the test writes under `/tmp/extracted_files`. `npm test` still runs `snyk test`.
 
 ## Running with docker-compose
 ```bash
