@@ -42,6 +42,7 @@ function postImport(port, csv, cb) {
     '--' + boundary + '--\r\n'
   );
   var req = http.request({
+    host: '127.0.0.1',
     port: port,
     method: 'POST',
     path: '/import',
@@ -73,7 +74,7 @@ tap.test('import does not require files outside moment/locale', function (t) {
     'a,2020-01-01,' + traversal + ',YYYY',
   ].join('\n');
 
-  var server = app.listen(0, function () {
+  var server = app.listen(0, '127.0.0.1', function () {
     postImport(server.address().port, csv, function (res) {
       server.close();
       t.equal(res.statusCode, 302, 'import redirects');
