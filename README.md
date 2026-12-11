@@ -34,7 +34,7 @@ docker run --rm -p 27017:27017 mongo:3
 ```bash
 npm run test:unit
 ```
-They check that the installed `handlebars` (used by the `hbs` view engine) is 4.7.9 or later, and that `views/account.hbs` renders exactly the snapshots in `tests/fixtures/`.
+They check that the installed `handlebars` (used by the `hbs` view engine) is 4.7.10 or later (4.7.9 still carries CVE-2026-106445), and that `views/account.hbs` renders exactly the snapshots in `tests/fixtures/`.
 
 ## Running with docker-compose
 ```bash

@@ -13,10 +13,10 @@ function render (data) {
   })
 }
 
-tap.test('hbs runs on handlebars >= 4.7.9', (t) => {
+tap.test('hbs runs on handlebars >= 4.7.10', (t) => {
   const [major, minor, patch] = hbs.handlebars.VERSION.split('.').map(Number)
-  t.ok(major > 4 || (major === 4 && (minor > 7 || (minor === 7 && patch >= 9))),
-    `handlebars ${hbs.handlebars.VERSION} must be >= 4.7.9`)
+  t.ok(major > 4 || (major === 4 && (minor > 7 || (minor === 7 && patch >= 10))),
+    `handlebars ${hbs.handlebars.VERSION} must be >= 4.7.10`)
   t.end()
 })
 
