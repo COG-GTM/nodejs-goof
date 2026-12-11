@@ -74,7 +74,7 @@ Here are the exploitable vulnerable packages:
 * Open Redirect
 * NoSQL Injection
 * Code Injection
-* Command execution
+* Command execution (fixed: the image todo no longer runs `identify` through a shell)
 * Cross-site Scripting (XSS)
 * Information exposure via Hardcoded values in code
 * Security misconfiguration exposes server information 
