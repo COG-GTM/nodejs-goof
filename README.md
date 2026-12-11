@@ -42,6 +42,12 @@ That sets up the MONGOLAB_URI env var so everything after should just work.
 Goof requires attaching a MongoLab service and naming it "goof-mongo" to be deployed on CloudFoundry. 
 The code explicitly looks for credentials to that service. 
 
+### Tests
+`npm test` runs `snyk test`. The login regression test (`tests/login-nosql-injection.test.js`) uses `tap` and needs no database:
+```bash
+npm run test:unit
+```
+
 ### Cleanup
 To bulk delete the current list of TODO items from the DB run:
 ```bash
