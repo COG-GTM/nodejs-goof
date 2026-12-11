@@ -44,13 +44,14 @@ function buildZip(entries) {
 var app = express();
 app.use(fileUpload());
 app.post('/import', routes.import);
-var server = app.listen(0);
-var baseUrl = 'http://127.0.0.1:' + server.address().port;
+var server = app.listen(0, '127.0.0.1');
+var listening = new Promise(function (resolve) { server.once('listening', resolve); });
 
-function upload(buffer, filename) {
+async function upload(buffer, filename) {
+  await listening;
   var form = new FormData();
   form.append('importFile', new Blob([buffer]), filename);
-  return fetch(baseUrl + '/import', { method: 'POST', body: form, redirect: 'manual' });
+  return fetch('http://127.0.0.1:' + server.address().port + '/import', { method: 'POST', body: form, redirect: 'manual' });
 }
 
 tap.tearDown(function () {
