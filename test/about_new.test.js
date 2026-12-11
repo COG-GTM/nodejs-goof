@@ -65,17 +65,20 @@ var server = app.listen(0, '127.0.0.1', function () {
   });
 
   var payload = "x'+(global.__goofAboutNewPwned=1)+'";
+  var escapedPayload = 'x&#39;+(global.__goofAboutNewPwned=1)+&#39;';
   [
-    ['string', 'device=' + encodeURIComponent(payload)],
-    ['array', 'device[]=' + encodeURIComponent(payload)],
-    ['object', 'device[a]=' + encodeURIComponent(payload)]
+    ['string', 'device=' + encodeURIComponent(payload), escapedPayload],
+    ['array', 'device[]=' + encodeURIComponent(payload), ''],
+    ['object', 'device[a]=' + encodeURIComponent(payload), '']
   ].forEach(function (c) {
     tap.test('device ' + c[0] + ' payload is not evaluated', function (t) {
       delete global.__goofAboutNewPwned;
       get(server, c[1], function (err, res, body) {
         t.error(err);
+        t.equal(res.statusCode, 200);
         t.equal(global.__goofAboutNewPwned, undefined, 'injected JS must not run');
-        t.notMatch(body, /'\+\(global/, 'quote must be HTML-escaped in output');
+        t.ok(body.indexOf('Device string (debug): ' + c[2] + '</div>') !== -1,
+          'debug line shows the expected escaped value');
         t.match(body, /font-size: x-large/);
         t.end();
       });
