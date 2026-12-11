@@ -48,6 +48,12 @@ To bulk delete the current list of TODO items from the DB run:
 npm run cleanup
 ```
 
+### Regression tests
+`npm test` runs `snyk test`. The regression tests run with tap and need no database:
+```bash
+npm run test:regression
+```
+
 ## Exploiting the vulnerabilities
 
 This app uses npm dependencies holding known vulnerabilities,
