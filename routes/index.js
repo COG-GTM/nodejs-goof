@@ -284,7 +284,7 @@ exports.import = function (req, res, next) {
       if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
         // moment.locale() turns unknown names into require() paths, so only pass locales moment ships
         // shipped locale names have at most two subtags; the limit keeps long inputs cheap
-        var subtags = locale.toLowerCase().replace(/_/g, '-').split('-', 2);
+        var subtags = locale.toLowerCase().replace('_', '-').split('-', 2);
         while (subtags.length && KNOWN_LOCALES.indexOf(subtags.join('-')) === -1) {
           subtags.pop();
         }
