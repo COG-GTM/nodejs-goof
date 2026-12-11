@@ -48,6 +48,12 @@ To bulk delete the current list of TODO items from the DB run:
 npm run cleanup
 ```
 
+## Security regression tests
+Regression tests for fixed flaws live in `tests/` and run with [tap](https://node-tap.org/). They do not need MongoDB or MySQL:
+```bash
+npm run test:security
+```
+
 ## Exploiting the vulnerabilities
 
 This app uses npm dependencies holding known vulnerabilities,
@@ -68,7 +74,7 @@ Here are the exploitable vulnerable packages:
 * Open Redirect
 * NoSQL Injection
 * Code Injection
-* Command execution
+* Command execution (fixed: the image todo no longer runs `identify` through a shell)
 * Cross-site Scripting (XSS)
 * Information exposure via Hardcoded values in code
 * Security misconfiguration exposes server information 
