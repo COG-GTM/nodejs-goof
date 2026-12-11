@@ -30,6 +30,7 @@ function matches (value, condition) {
 let findCalls = 0
 User.find = function (query, cb) {
   findCalls++
+  if (query.username.$eq === 'dberror@snyk.io') return process.nextTick(cb, new Error('db down'))
   const users = [ADMIN].filter(function (user) {
     return Object.keys(query).every(function (field) { return matches(user[field], query[field]) })
   })
@@ -86,6 +87,8 @@ tap.test('POST /login', function (t) {
     }, Promise.resolve())
       .then(function () { return post(port, { username: ADMIN.username, password: 'wrong' }) })
       .then(function (res) { t.equal(res.status, 401, 'wrong password is rejected') })
+      .then(function () { return post(port, { username: 'dberror@snyk.io', password: 'x' }) })
+      .then(function (res) { t.equal(res.status, 500, 'database error is passed to the error handler') })
       .then(function () { return post(port, ADMIN) })
       .then(function (res) {
         t.equal(res.status, 302, 'valid JSON login succeeds')
