@@ -63,7 +63,7 @@ tap.test('import does not require files outside moment/locale', function (t) {
     'require("fs").writeFileSync(' + JSON.stringify(marker) + ', "ran");\n');
   var localeDir = path.join(path.dirname(require.resolve('moment')), 'locale');
   var traversal = path.relative(localeDir, path.join(dir, 'evil'));
-  t.match(traversal, /^\.\.\//, 'payload is a ../ traversal');
+  t.match(traversal, /^\.\.[\/\\]/, 'payload is a ../ traversal');
 
   var csv = [
     'b,2020-01-01,fr,dddd',
