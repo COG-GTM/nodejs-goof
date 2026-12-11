@@ -28,6 +28,14 @@ You can also run the MongoDB server individually via Docker, such as:
 docker run --rm -p 27017:27017 mongo:3
 ```
 
+## Running the unit tests
+
+`npm test` runs `snyk test` (needs Snyk auth). The template regression tests run on [tap](https://node-tap.org/) and need no database:
+```bash
+npm run test:unit
+```
+They check that the installed `handlebars` (used by the `hbs` view engine) is 4.7.9 or later, and that `views/account.hbs` renders exactly the snapshots in `tests/fixtures/`.
+
 ## Running with docker-compose
 ```bash
 docker-compose up --build
