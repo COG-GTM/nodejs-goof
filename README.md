@@ -28,6 +28,14 @@ You can also run the MongoDB server individually via Docker, such as:
 docker run --rm -p 27017:27017 mongo:3
 ```
 
+### Unit tests
+
+`npm test` runs `snyk test` (needs Snyk auth). Regression tests for fixed issues live in `test/` and run with tap, without MongoDB or MySQL:
+
+```bash
+npm run test:unit
+```
+
 ## Running with docker-compose
 ```bash
 docker-compose up --build
