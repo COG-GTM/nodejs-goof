@@ -3,8 +3,6 @@
 // Run with: npm run test:security
 var tap = require('tap');
 var fs = require('fs');
-var os = require('os');
-var path = require('path');
 var childProcess = require('child_process');
 var mongoose = require('mongoose');
 
@@ -54,18 +52,19 @@ function create(content) {
 // Payloads with a space are not well-formed URLs and must never reach identify.
 // The ${IFS} payload is a valid URL, so it reaches identify as a literal argument.
 var payloads = [
-  function (m) { return 'http://example.com/a.png;touch ' + m; },
-  function (m) { return 'http://example.com/a.png|touch ' + m; },
-  function (m) { return 'http://example.com/$(touch ' + m + ')'; },
-  function (m) { return 'http://example.com/`touch ' + m + '`'; },
-  function (m) { return 'http://example.com/a.png&&touch ' + m; },
-  function (m) { return 'http://example.com/$(touch${IFS}' + m + ')'; },
+  function (m) { return 'http://127.0.0.1:1/a.png;touch ' + m; },
+  function (m) { return 'http://127.0.0.1:1/a.png|touch ' + m; },
+  function (m) { return 'http://127.0.0.1:1/$(touch ' + m + ')'; },
+  function (m) { return 'http://127.0.0.1:1/`touch ' + m + '`'; },
+  function (m) { return 'http://127.0.0.1:1/a.png&&touch ' + m; },
+  function (m) { return 'http://127.0.0.1:1/$(touch${IFS}' + m + ')'; },
 ];
 
 payloads.forEach(function (payload, i) {
   tap.test('shell metacharacters in image url are not executed (' + i + ')', function (t) {
-    var marker = path.join(os.tmpdir(), 'goof-cmdi-' + process.pid + '-' + i);
+    var marker = 'goof-cmdi-' + process.pid + '-' + i;
     try { fs.unlinkSync(marker); } catch (e) {}
+    t.teardown(function () { try { fs.unlinkSync(marker); } catch (e) {} });
     var content = '![alt text](' + payload(marker) + ' "title")';
     return create(content).then(function (res) {
       t.equal(res.statusCode, 302);
