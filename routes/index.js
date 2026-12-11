@@ -234,6 +234,8 @@ exports.current_user = function (req, res, next) {
   next();
 };
 
+var LOCALE_PATTERN = /^[a-z]{1,3}([-_][a-z0-9]{2,4})?$/i;
+
 function isBlank(str) {
   return (!str || /^\s*$/.test(str));
 }
@@ -275,8 +277,13 @@ exports.import = function (req, res, next) {
     var item = what;
     if (!isBlank(what)) {
       if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
-        console.log('setting locale ' + parts[1]);
-        moment.locale(locale);
+        // moment.locale() turns the name into a require() path, so only accept locale identifiers
+        if (LOCALE_PATTERN.test(locale)) {
+          console.log('setting locale ' + parts[1]);
+          moment.locale(locale);
+        } else {
+          console.log('ignoring invalid locale ' + JSON.stringify(locale));
+        }
         var d = moment(when);
         console.log('formatting ' + d);
         item += ' [' + d.format(format) + ']';
