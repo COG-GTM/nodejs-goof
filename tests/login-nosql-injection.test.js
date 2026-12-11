@@ -72,6 +72,7 @@ tap.test('POST /login', function (t) {
       ['password {"$ne": "x"}', { username: ADMIN.username, password: { $ne: 'x' } }],
       ['password {"$regex": ".*"}', { username: ADMIN.username, password: { $regex: '.*' } }],
       ['password array', { username: ADMIN.username, password: [ADMIN.password] }],
+      ['username {"$gt": ""} with real password', { username: { $gt: '' }, password: ADMIN.password }],
       ['username and password {"$gt": ""}', { username: { $gt: '' }, password: { $gt: '' } }],
       ['missing password', { username: ADMIN.username }]
     ]
