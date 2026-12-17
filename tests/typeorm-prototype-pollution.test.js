@@ -21,12 +21,13 @@ function request (port, method, body) {
 }
 
 async function main () {
-  const connection = await typeorm.createConnection({
-    name: 'mysql',
+  const dataSource = new typeorm.DataSource({
     type: 'sqljs',
     synchronize: true,
     entities: [new typeorm.EntitySchema(Users)]
   })
+  await dataSource.initialize()
+  require.cache[require.resolve('../typeorm-db')] = { loaded: true, exports: dataSource }
   const server = express()
     .use(bodyParser.json())
     .use('/users', require('../routes/users'))
@@ -34,14 +35,14 @@ async function main () {
   await new Promise((resolve) => server.once('listening', resolve))
   const port = server.address().port
   try {
-    await connection.getRepository('Users').insert([
+    await dataSource.getRepository('Users').insert([
       { name: 'Liran', address: 'IL', role: 'user' },
       { name: 'Simon', address: 'UK', role: 'admin' }
     ])
 
     const created = await request(port, 'POST', '{"name": "a", "address": "vvv", "role": "user"}')
     assert.strictEqual(created.status, 200, 'POST /users did not save a user')
-    assert.strictEqual(await connection.getRepository('Users').count(), 3)
+    assert.strictEqual(await dataSource.getRepository('Users').count(), 3)
 
     await request(port, 'POST', '{"name": "a", "address": {"__proto__": {"where": {"id": "2", "where": null}}}, "role": "user"}')
     assert.strictEqual({}.where, undefined, 'POST /users polluted Object.prototype')
@@ -51,7 +52,7 @@ async function main () {
     assert.deepStrictEqual(JSON.parse(profile.body).map((user) => user.id), [1])
   } finally {
     server.close()
-    await connection.close()
+    await dataSource.destroy()
   }
   console.log('ok - POST /users cannot pollute Object.prototype and GET /users returns only id 1')
 }
