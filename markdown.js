@@ -3,13 +3,16 @@ var marked = require('marked').marked;
 // Output (sanitized!) markdown
 marked.setOptions({ sanitize: true, silent: true });
 
+var MAX_TABLE_CELLS = 1000;
+
 marked.use({
   tokenizer: {
     // marked pads every row to the header width, so a few KB of short rows can
     // expand into hundreds of thousands of cells; leave such tables as text.
     table: function (src) {
       var cap = this.rules.block.table.exec(src);
-      if (cap && cap[1].split('|').length * cap[0].split('\n').length > cap[0].length) {
+      if (cap && cap[1].split('|').length * cap[0].trim().split('\n').length >
+          Math.max(cap[0].length, MAX_TABLE_CELLS)) {
         return undefined;
       }
       return false;

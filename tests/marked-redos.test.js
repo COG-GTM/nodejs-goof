@@ -40,8 +40,9 @@ test('long todos with quadratic inline patterns render as escaped text', functio
 });
 
 test('marked still renders normal tables', function (t) {
-  var html = marked('| a | b |\n|---|---|\n| 1 | 2 |');
-  t.match(html, /<td>1<\/td>/);
+  t.match(marked('| a | b |\n|---|---|\n| 1 | 2 |'), /<td>1<\/td>/);
+  t.match(marked('| a | b |\n|---|---|\n| 1 | 2 |\n\n\n\n\n\n\n\n'), /<td>1<\/td>/, 'trailing blank lines');
+  t.match(marked('a|b|c|d\n-|-|-|-\n1\n2\n3\n4\n5'), /<td>5<\/td>/, 'small sparse table');
   t.end();
 });
 
