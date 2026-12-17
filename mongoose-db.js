@@ -40,19 +40,26 @@ if (mongoCFUri) {
   mongoUri = process.env.MONGODB_URI;
 }
 
+if (!/^[^:]+:\/\//.test(mongoUri)) {
+  mongoUri = 'mongodb://' + mongoUri;
+}
+
 console.log("Using Mongo URI " + mongoUri);
 
-mongoose.connect(mongoUri);
+mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
 
 User = mongoose.model('User');
-User.find({ username: 'admin@snyk.io' }).exec(function (err, users) {
-  console.log(users);
-  if (users.length === 0) {
-    console.log('no admin');
-    new User({ username: 'admin@snyk.io', password: 'SuperSecretPassword' }).save(function (err, user, count) {
-      if (err) {
-        console.log('error saving admin user');
-      }
-    });
-  }
+mongoose.connection.once('open', function () {
+  User.find({ username: 'admin@snyk.io' }).exec(function (err, users) {
+    if (err) return console.log('error looking up admin user: ' + err);
+    console.log(users);
+    if (users.length === 0) {
+      console.log('no admin');
+      new User({ username: 'admin@snyk.io', password: 'SuperSecretPassword' }).save(function (err, user, count) {
+        if (err) {
+          console.log('error saving admin user');
+        }
+      });
+    }
+  });
 });
