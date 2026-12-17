@@ -25,7 +25,7 @@ Note: You *have* to use an old version of MongoDB version due to some of these o
 You can also run the MongoDB server individually via Docker, such as:
 
 ```sh
-docker run --rm -p 27017:27017 mongo:3
+docker run --rm -p 127.0.0.1:27017:27017 mongo:3
 ```
 
 ## Running with docker-compose
