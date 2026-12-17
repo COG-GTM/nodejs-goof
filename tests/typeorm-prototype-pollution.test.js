@@ -38,7 +38,11 @@ async function main () {
       { name: 'Simon', address: 'UK', role: 'admin' }
     ])
 
-    await request(port, 'POST', '{"name": "a", "address": {"__proto__": {"where": {"id": "2", "where": null}}}}')
+    const created = await request(port, 'POST', '{"name": "a", "address": "vvv", "role": "user"}')
+    assert.strictEqual(created.status, 200, 'POST /users did not save a user')
+    assert.strictEqual(await connection.getRepository('Users').count(), 3)
+
+    await request(port, 'POST', '{"name": "a", "address": {"__proto__": {"where": {"id": "2", "where": null}}}, "role": "user"}')
     assert.strictEqual({}.where, undefined, 'POST /users polluted Object.prototype')
 
     const profile = await request(port, 'GET')
