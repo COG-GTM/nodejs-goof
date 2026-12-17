@@ -21,10 +21,11 @@ const payload = 'a' + '-'.repeat(50000) + ' x'
 for (const [label, chain] of Object.entries(consumers)) {
   tap.test(label + ' uses a negotiator that parses long headers quickly', t => {
     const Negotiator = require(resolveNegotiator(chain))
-    const neg = new Negotiator({ headers: { accept: payload, 'accept-language': payload } })
+    const neg = new Negotiator({ headers: { accept: payload, 'accept-language': payload, 'accept-encoding': payload } })
     const start = Date.now()
     neg.mediaTypes()
     neg.languages()
+    neg.preferredEncoding(['gzip', 'identity'])
     t.ok(Date.now() - start < 1000, 'parsed in ' + (Date.now() - start) + 'ms')
     t.end()
   })
