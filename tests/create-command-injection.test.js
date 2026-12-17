@@ -1,19 +1,19 @@
-var tap = require('tap');
-var fs = require('fs');
-var os = require('os');
-var path = require('path');
-var childProcess = require('child_process');
-var mongoose = require('mongoose');
+const tap = require('tap');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const childProcess = require('child_process');
+const mongoose = require('mongoose');
 
-var spawned = [];
-var calls = [];
+const spawned = [];
+const calls = [];
 ['exec', 'execFile'].forEach(function (name) {
-  var real = childProcess[name];
+  const real = childProcess[name];
   childProcess[name] = function () {
-    var args = Array.prototype.slice.call(arguments);
+    const args = Array.prototype.slice.call(arguments);
     calls.push({ name: name, args: args.slice(0, -1) });
-    var cb = args.pop();
-    var done = new Promise(function (resolve) {
+    const cb = args.pop();
+    const done = new Promise(function (resolve) {
       args.push(function () {
         cb.apply(null, arguments);
         resolve();
@@ -26,15 +26,15 @@ var calls = [];
 
 mongoose.model('Todo', new mongoose.Schema({ content: Buffer, updated_at: Date }));
 mongoose.model('User', new mongoose.Schema({ username: String, password: String }));
-mongoose.model('Todo').prototype.save = function (cb) {
-  cb(null, this);
+mongoose.model('Todo').prototype.save = function () {
+  return Promise.resolve(this);
 };
 
-var routes = require('../routes');
+const routes = require('../routes');
 
 function postTodo(content) {
   return new Promise(function (resolve, reject) {
-    var res = {
+    const res = {
       setHeader: function () {},
       status: function () { return res; },
       send: resolve,
@@ -44,7 +44,7 @@ function postTodo(content) {
 }
 
 tap.test('POST /create does not run shell commands from the image URL', function (t) {
-  var marker = path.join(os.tmpdir(), 'goof-cmd-injection-' + process.pid);
+  const marker = path.join(os.tmpdir(), 'goof-cmd-injection-' + process.pid);
   try { fs.unlinkSync(marker); } catch (e) {}
 
   return postTodo('![alt text](http://127.0.0.1:1/a.png; touch ' + marker + ' "title")')
@@ -56,8 +56,8 @@ tap.test('POST /create does not run shell commands from the image URL', function
 });
 
 tap.test('POST /create passes the image URL to identify without a shell', function (t) {
-  var marker = path.join(os.tmpdir(), 'goof-cmd-subst-' + process.pid);
-  var url = 'http://127.0.0.1:1/$(touch${IFS}' + marker + ').png';
+  const marker = path.join(os.tmpdir(), 'goof-cmd-subst-' + process.pid);
+  const url = 'http://127.0.0.1:1/$(touch${IFS}' + marker + ').png';
   try { fs.unlinkSync(marker); } catch (e) {}
   calls.length = 0;
 

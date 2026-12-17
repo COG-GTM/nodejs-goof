@@ -1,42 +1,44 @@
-var utils = require('../utils');
-var mongoose = require('mongoose');
-var Todo = mongoose.model('Todo');
-var User = mongoose.model('User');
+const utils = require('../utils');
+const mongoose = require('mongoose');
+const Todo = mongoose.model('Todo');
+const User = mongoose.model('User');
 // TODO:
-var hms = require('humanize-ms');
-var ms = require('ms');
-var streamBuffers = require('stream-buffers');
-var readline = require('readline');
-var moment = require('moment');
-var execFile = require('child_process').execFile;
-var validator = require('validator');
+const hms = require('humanize-ms');
+const ms = require('ms');
+const streamBuffers = require('stream-buffers');
+const readline = require('readline');
+const moment = require('moment');
+const execFile = require('child_process').execFile;
+const validator = require('validator');
 
 // zip-slip
-var fileType = require('file-type');
-var AdmZip = require('adm-zip');
-var fs = require('fs');
+const fileType = require('file-type');
+const AdmZip = require('adm-zip');
+const fs = require('fs');
 
 // prototype-pollution
-var _ = require('lodash');
+const _ = require('lodash');
 
 exports.index = function (req, res, next) {
   Todo.
     find({}).
     sort('-updated_at').
-    exec(function (err, todos) {
-      if (err) return next(err);
-
+    exec().
+    then(function (todos) {
       res.render('index', {
         title: 'Patch TODO List',
         subhead: 'Vulnerabilities at their best',
         todos: todos,
       });
+    }).
+    catch(function (err) {
+      return next(err);
     });
 };
 
 exports.loginHandler = function (req, res, next) {
   if (validator.isEmail(req.body.username)) {
-    User.find({ username: req.body.username, password: req.body.password }, function (err, users) {
+    User.find({ username: req.body.username, password: req.body.password }).then(function (users) {
       if (users.length > 0) {
         const redirectPage = req.body.redirectPage
         const session = req.session
@@ -45,6 +47,8 @@ exports.loginHandler = function (req, res, next) {
       } else {
         return res.status(401).send()
       }
+    }).catch(function () {
+      return res.status(401).send();
     });
   } else {
     return res.status(401).send()
@@ -128,15 +132,15 @@ exports.logout = function (req, res, next) {
 }
 
 function parse(todo) {
-  var t = todo;
+  let t = todo;
 
-  var remindToken = ' in ';
-  var reminder = t.toString().indexOf(remindToken);
+  const remindToken = ' in ';
+  const reminder = t.toString().indexOf(remindToken);
   if (reminder > 0) {
-    var time = t.slice(reminder + remindToken.length);
+    let time = t.slice(reminder + remindToken.length);
     time = time.replace(/\n$/, '');
 
-    var period = hms(time);
+    const period = hms(time);
 
     console.log('period: ' + period);
 
@@ -152,10 +156,10 @@ function parse(todo) {
 exports.create = function (req, res, next) {
   // console.log('req.body: ' + JSON.stringify(req.body));
 
-  var item = req.body.content;
-  var imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
+  let item = req.body.content;
+  const imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
   if (typeof (item) == 'string' && item.match(imgRegex)) {
-    var url = item.match(imgRegex)[1].trim();
+    const url = item.match(imgRegex)[1].trim();
     console.log('found img: ' + url);
 
     if (validator.isURL(url, { protocols: ['http', 'https'], require_protocol: true })) {
@@ -173,9 +177,7 @@ exports.create = function (req, res, next) {
   new Todo({
     content: item,
     updated_at: Date.now(),
-  }).save(function (err, todo, count) {
-    if (err) return next(err);
-
+  }).save().then(function (todo) {
     /*
     res.setHeader('Data', todo.content.toString('base64'));
     res.redirect('/');
@@ -185,19 +187,17 @@ exports.create = function (req, res, next) {
     res.status(302).send(todo.content.toString('base64'));
 
     // res.redirect('/#' + todo.content.toString('base64'));
-  });
+  }).catch(next);
 };
 
 exports.destroy = function (req, res, next) {
-  Todo.findById(req.params.id, function (err, todo) {
-
-    try {
-      todo.remove(function (err, todo) {
-        if (err) return next(err);
-        res.redirect('/');
-      });
-    } catch (e) {
-    }
+  Todo.findById(req.params.id).then(function (todo) {
+    if (!todo) return res.redirect('/');
+    return todo.deleteOne().then(function () {
+      res.redirect('/');
+    });
+  }).catch(function () {
+    return res.redirect('/');
   });
 };
 
@@ -205,27 +205,27 @@ exports.edit = function (req, res, next) {
   Todo.
     find({}).
     sort('-updated_at').
-    exec(function (err, todos) {
-      if (err) return next(err);
-
+    exec().
+    then(function (todos) {
       res.render('edit', {
         title: 'TODO',
         todos: todos,
         current: req.params.id
       });
-    });
+    }).
+    catch(next);
 };
 
 exports.update = function (req, res, next) {
-  Todo.findById(req.params.id, function (err, todo) {
-
+  Todo.findById(req.params.id).then(function (todo) {
+    if (!todo) return res.redirect('/');
     todo.content = req.body.content;
     todo.updated_at = Date.now();
-    todo.save(function (err, todo, count) {
-      if (err) return next(err);
-
+    return todo.save().then(function () {
       res.redirect('/');
     });
+  }).catch(function () {
+    return res.redirect('/');
   });
 };
 
@@ -245,16 +245,16 @@ exports.import = function (req, res, next) {
     return;
   }
 
-  var importFile = req.files.importFile;
-  var data;
-  var importedFileType = fileType(importFile.data);
-  var zipFileExt = { ext: "zip", mime: "application/zip" };
+  const importFile = req.files.importFile;
+  let data;
+  let importedFileType = fileType(importFile.data);
+  const zipFileExt = { ext: "zip", mime: "application/zip" };
   if (importedFileType === null) {
     importedFileType = { ext: "txt", mime: "text/plain" };
   }
   if (importedFileType["mime"] === zipFileExt["mime"]) {
-    var zip = AdmZip(importFile.data);
-    var extracted_path = "/tmp/extracted_files";
+    const zip = new AdmZip(importFile.data);
+    const extracted_path = "/tmp/extracted_files";
     zip.extractAllTo(extracted_path, true);
     data = "No backup.txt file found";
     fs.readFile('backup.txt', 'ascii', function (err, data) {
@@ -265,20 +265,20 @@ exports.import = function (req, res, next) {
   } else {
     data = importFile.data.toString('ascii');
   }
-  var lines = data.split('\n');
+  const lines = data.split('\n');
   lines.forEach(function (line) {
-    var parts = line.split(',');
-    var what = parts[0];
+    const parts = line.split(',');
+    const what = parts[0];
     console.log('importing ' + what);
-    var when = parts[1];
-    var locale = parts[2];
-    var format = parts[3];
-    var item = what;
+    const when = parts[1];
+    const locale = parts[2];
+    const format = parts[3];
+    let item = what;
     if (!isBlank(what)) {
       if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
         console.log('setting locale ' + parts[1]);
         moment.locale(locale);
-        var d = moment(when);
+        const d = moment(when);
         console.log('formatting ' + d);
         item += ' [' + d.format(format) + ']';
       }
@@ -286,10 +286,9 @@ exports.import = function (req, res, next) {
       new Todo({
         content: item,
         updated_at: Date.now(),
-      }).save(function (err, todo, count) {
-        if (err) return next(err);
+      }).save().then(function (todo) {
         console.log('added ' + todo);
-      });
+      }).catch(next);
     }
   });
 
