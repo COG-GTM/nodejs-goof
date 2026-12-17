@@ -26,7 +26,7 @@ tap.test('import does not require files outside moment/locale', function (t) {
   fs.writeFileSync(path.join(dir, 'payload.js'), 'global.__goofPayloadLoaded = true;');
   var traversal = path.relative(path.join(path.dirname(require.resolve('moment')), 'locale'),
     path.join(dir, 'payload'));
-  t.match(traversal, /^\.\.\//);
+  t.match(traversal, /^\.\.[\\/]/);
 
   return runImport('a,2020-01-01,' + traversal + ',YYYY').then(function (items) {
     t.notOk(global.__goofPayloadLoaded, 'payload must not be loaded via the import route');
