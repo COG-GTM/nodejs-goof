@@ -45,6 +45,13 @@ tap.test('import still formats dates with a known locale', function (t) {
   });
 });
 
+tap.test('import resolves regional locale variants', function (t) {
+  return runImport('a,2020-01-15,en_GB,L\nb,2020-01-15,fr-FR,MMMM').then(function (items) {
+    t.same(items, ['a [15/01/2020]', 'b [janvier]']);
+    moment.locale('en');
+  });
+});
+
 tap.test('long date strings parse quickly (ReDoS)', function (t) {
   var start = Date.now();
   moment('1'.repeat(50000) + '!', 'MMM');
