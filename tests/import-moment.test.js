@@ -53,6 +53,14 @@ tap.test('import resolves regional locale variants', function (t) {
     });
 });
 
+tap.test('long locale strings are matched quickly', function (t) {
+  var start = Date.now();
+  return runImport('a,2020-01-15,' + 'a-'.repeat(25000) + ',L').then(function (items) {
+    t.same(items, ['a']);
+    t.ok(Date.now() - start < 500, 'imported in ' + (Date.now() - start) + 'ms');
+  });
+});
+
 tap.test('long date strings parse quickly (ReDoS)', function (t) {
   var start = Date.now();
   moment('1'.repeat(50000) + '!', 'MMM');

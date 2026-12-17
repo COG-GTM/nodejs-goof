@@ -280,7 +280,7 @@ exports.import = function (req, res, next) {
     var format = parts[3];
     var item = what;
     if (!isBlank(what)) {
-      var tag = (locale || '').trim().toLowerCase().replace(/_/g, '-').split('-');
+      var tag = (locale || '').trim().toLowerCase().replace(/_/g, '-').split('-', 2);
       for (locale = null; tag.length && !locale; tag.pop()) {
         locale = momentLocales.indexOf(tag.join('-')) !== -1 ? tag.join('-') : null;
       }
