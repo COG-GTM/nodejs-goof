@@ -6,10 +6,10 @@ const Users = require("./entity/Users")
 typeorm.createConnection({
   name: "mysql",
   type: "mysql",
-  host: "localhost",
+  host: "127.0.0.1",
   port: 3306,
   username: "root",
-  password: "root",
+  password: process.env.MYSQL_ROOT_PASSWORD || "root",
   database: "acme",
   synchronize: true,
   "logging": true,
