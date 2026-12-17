@@ -31,7 +31,9 @@ exports.index = function (req, res, next) {
         todos: todos,
       });
     }).
-    catch(next);
+    catch(function (err) {
+      return next(err);
+    });
 };
 
 exports.loginHandler = function (req, res, next) {
