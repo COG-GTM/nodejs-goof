@@ -92,6 +92,8 @@ curl -X 'POST' --cookie c.txt --cookie-jar c.txt -H 'Content-Type: application/j
 curl -X 'POST' --cookie c.txt --cookie-jar c.txt -H 'Content-Type: application/json' --data-binary '{"email": "admin@snyk.io", "firstname": "admin", "lastname": "admin", "country": "IL", "phone": "+972551234123",  "layout": "./../package.json"}' 'http://localhost:3001/account_details'
 ```
 
+This `layout` injection has since been fixed: `save_account_details` now copies only the profile form fields into the render context, so the `layout` field above is ignored (see `tests/account-details-layout.test.js`).
+
 Actually, there's even another vulnerability in this code.
 The `validator` library that we use has several known regular expression denial of service vulnerabilities. One of them, is associated with the email regex, which if validated with the `{allow_display_name: true}` option then we can trigger a denial of service for this route:
 
