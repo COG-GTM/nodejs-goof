@@ -19,10 +19,10 @@ function fakeRes() {
 tap.test('import rejects zip entries that escape the extraction folder', function (t) {
   var outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'goof-zip-slip-'));
   var outsideFile = path.join(outsideDir, 'pwned');
-  var insideFile = path.join('/tmp/extracted_files', 'backup.txt');
-  fs.rmSync(insideFile, { force: true });
+  var insideName = path.basename(outsideDir) + '.txt';
+  var insideFile = path.join('/tmp/extracted_files', insideName);
   var zip = new AdmZip();
-  zip.addFile('backup.txt', Buffer.from('safe'));
+  zip.addFile(insideName, Buffer.from('safe'));
   zip.addFile('placeholder', Buffer.from('pwned'));
   zip.getEntry('placeholder').entryName = '../..' + outsideFile;
   var zipData = zip.toBuffer();
