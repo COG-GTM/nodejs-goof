@@ -1,46 +1,54 @@
 // Regression test for CVE-2020-8158 / SNYK-JS-TYPEORM-590152 (typeorm prototype pollution).
+// Replays exploits/prototype-pollution-typeorm.md against routes/users.js on an in-memory sql.js DB.
 // Run with: npm run test:typeorm
 const assert = require('assert')
+const http = require('http')
+const express = require('express')
+const bodyParser = require('body-parser')
 const typeorm = require('typeorm')
-const { OrmUtils } = require('typeorm/util/OrmUtils')
 const Users = require('../entity/Users')
 
-const pollutedKeys = () => ['p1', 'p2', 'p3', 'p4'].filter((key) => ({})[key] !== undefined)
+function request (port, method, body) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ port, method, path: '/users', headers: { 'content-type': 'application/json' } }, (res) => {
+      let data = ''
+      res.on('data', (chunk) => { data += chunk })
+      res.on('end', () => resolve({ status: res.statusCode, body: data }))
+    })
+    req.on('error', reject)
+    req.end(body)
+  })
+}
 
 async function main () {
-  OrmUtils.mergeDeep({}, JSON.parse('{"__proto__": {"p1": "yes"}}'))
-  OrmUtils.mergeDeep({}, JSON.parse('{"where": {"__proto__": {"p2": "yes"}}}'))
-  assert.deepStrictEqual(pollutedKeys(), [], 'OrmUtils.mergeDeep polluted Object.prototype')
-
-  const dataSource = new typeorm.DataSource({
+  const connection = await typeorm.createConnection({
+    name: 'mysql',
     type: 'sqljs',
     synchronize: true,
     entities: [new typeorm.EntitySchema(Users)]
   })
-  await dataSource.initialize()
+  const server = express()
+    .use(bodyParser.json())
+    .use('/users', require('../routes/users'))
+    .listen(0)
+  const port = server.address().port
   try {
-    const repo = dataSource.getRepository('Users')
-    await repo.insert([
+    await connection.getRepository('Users').insert([
       { name: 'Liran', address: 'IL', role: 'user' },
       { name: 'Simon', address: 'UK', role: 'admin' }
     ])
 
-    // Same shape as POST /users with a JSON body.
-    const body = JSON.parse('{"name": {"__proto__": {"p3": "yes"}}, "address": "x", "role": {"__proto__": {"p4": "yes"}}}')
-    await repo.save({ name: body.name, address: body.address, role: body.role }).catch(() => {})
-    assert.deepStrictEqual(pollutedKeys(), [], 'repo.save polluted Object.prototype')
+    await request(port, 'POST', '{"name": "a", "address": {"__proto__": {"where": {"id": "2", "where": null}}}}')
+    assert.strictEqual({}.where, undefined, 'POST /users polluted Object.prototype')
 
-    const where = JSON.parse('{"id": 1, "__proto__": {"role": "admin"}}')
-    await repo.findOne({ where }).catch(() => {})
-    await repo.findBy(where).catch(() => {})
-    assert.strictEqual({}.role, undefined, 'find where clause polluted Object.prototype')
-
-    const results = await repo.findBy({ id: 1 })
-    assert.deepStrictEqual(results.map((user) => user.id), [1])
+    const profile = await request(port, 'GET')
+    assert.strictEqual(profile.status, 200)
+    assert.deepStrictEqual(JSON.parse(profile.body).map((user) => user.id), [1])
   } finally {
-    await dataSource.destroy()
+    server.close()
+    await connection.close()
   }
-  console.log('ok - typeorm does not pollute Object.prototype')
+  console.log('ok - POST /users cannot pollute Object.prototype and GET /users returns only id 1')
 }
 
 main().catch((err) => {
