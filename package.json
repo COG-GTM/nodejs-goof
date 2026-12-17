@@ -12,7 +12,8 @@
     "start": "NODE_OPTIONS=--openssl-legacy-provider node app.js",
     "build": "browserify -r jquery > public/js/bundle.js",
     "cleanup": "mongo express-todo --eval 'db.todos.remove({});'",
-    "test": "snyk test"
+    "test": "snyk test",
+    "test:typeorm": "node tests/typeorm-prototype-pollution.test.js"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",
@@ -51,7 +52,8 @@
   "devDependencies": {
     "browserify": "^17.0.1",
     "nodemon": "^3.1.14",
-    "snyk": "^1.1309.1"
+    "snyk": "^1.1309.1",
+    "sql.js": "1.8.0"
   },
   "overrides": {
     "ansi-regex": "^4.1.1",
