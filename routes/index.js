@@ -280,9 +280,9 @@ exports.import = function (req, res, next) {
     var format = parts[3];
     var item = what;
     if (!isBlank(what)) {
-      locale = (locale || '').trim().toLowerCase().replace(/_/g, '-');
-      if (momentLocales.indexOf(locale) === -1) {
-        locale = locale.split('-')[0];
+      var tag = (locale || '').trim().toLowerCase().replace(/_/g, '-').split('-');
+      for (locale = null; tag.length && !locale; tag.pop()) {
+        locale = momentLocales.indexOf(tag.join('-')) !== -1 ? tag.join('-') : null;
       }
       if (!isBlank(when) && momentLocales.indexOf(locale) !== -1 && !isBlank(format)) {
         console.log('setting locale ' + locale);
