@@ -11,7 +11,9 @@ function render(device, cb) {
 
 tap.test('about_new does not evaluate device query as code', function (t) {
   global.__dustPwned = false;
-  render(["Desktop'-(global.__dustPwned=true)-'"], function (err) {
+  render(["Desktop'-(global.__dustPwned=true)-'"], function (err, html) {
+    t.error(err);
+    t.match(html, /font-size: x-large/);
     t.notOk(global.__dustPwned, 'payload in device[] must not execute');
     t.end();
   });
