@@ -1,23 +1,42 @@
 var test = require('tap').test;
-var marked = require('marked').marked;
+var marked = require('../markdown');
 
-marked.setOptions({ sanitize: true, silent: true });
+function timedRender(payload) {
+  var start = Date.now();
+  var html = marked(payload);
+  return { html: html, elapsed: Date.now() - start };
+}
 
 test('marked renders todo content without quadratic inline.text scanning (SNYK-JS-MARKED-174116)', function (t) {
-  var payload = '['.repeat(32000);
-  var start = Date.now();
-  marked(payload);
-  var elapsed = Date.now() - start;
-  t.ok(elapsed < 1000, 'rendered 32k-char payload in ' + elapsed + 'ms');
+  var result = timedRender('['.repeat(32000));
+  t.ok(result.elapsed < 1000, 'rendered 32k-char payload in ' + result.elapsed + 'ms');
   t.end();
 });
 
 test('marked renders malformed link definitions without catastrophic backtracking (CVE-2022-21680)', function (t) {
-  var payload = '[a]:' + ' '.repeat(2000) + 'b' + ' '.repeat(2000) + '"';
-  var start = Date.now();
-  marked(payload);
-  var elapsed = Date.now() - start;
-  t.ok(elapsed < 1000, 'rendered link definition payload in ' + elapsed + 'ms');
+  var result = timedRender('[a]:' + ' '.repeat(2000) + 'b' + ' '.repeat(2000) + '"');
+  t.ok(result.elapsed < 1000, 'rendered link definition payload in ' + result.elapsed + 'ms');
+  t.end();
+});
+
+test('tables with short rows are not padded into huge cell grids', function (t) {
+  var result = timedRender('|a'.repeat(12500) + '|\n' + '|-'.repeat(12500) + '|\n' + '|\n'.repeat(25000));
+  t.ok(result.elapsed < 2000, 'rendered 100k-char table payload in ' + result.elapsed + 'ms');
+  t.ok(result.html.length < 200000, 'output stayed at ' + result.html.length + ' chars');
+  t.end();
+});
+
+test('many paragraphs and table cells lex in linear time', function (t) {
+  var paragraphs = timedRender('a\n\n'.repeat(33000));
+  t.ok(paragraphs.elapsed < 1000, 'rendered 33k paragraphs in ' + paragraphs.elapsed + 'ms');
+  var table = timedRender('|a'.repeat(30) + '|\n' + '|-'.repeat(30) + '|\n' + ('|b'.repeat(30) + '|\n').repeat(1500));
+  t.ok(table.elapsed < 1000, 'rendered 45k table cells in ' + table.elapsed + 'ms');
+  t.end();
+});
+
+test('marked still renders normal tables', function (t) {
+  var html = marked('| a | b |\n|---|---|\n| 1 | 2 |');
+  t.match(html, /<td>1<\/td>/);
   t.end();
 });
 
@@ -28,7 +47,7 @@ test('marked still sanitizes HTML in todo content', function (t) {
   t.end();
 });
 
-test('todo list view renders todo content through marked', function (t) {
+test('todo list view renders todo content through the app markdown renderer', function (t) {
   var ejs = require('ejs');
   var path = require('path');
   var view = require('fs').readFileSync(path.join(__dirname, '..', 'views', 'index.ejs'), 'utf8');
