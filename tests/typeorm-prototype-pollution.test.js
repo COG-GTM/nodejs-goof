@@ -10,7 +10,7 @@ const Users = require('../entity/Users')
 
 function request (port, method, body) {
   return new Promise((resolve, reject) => {
-    const req = http.request({ port, method, path: '/users', headers: { 'content-type': 'application/json' } }, (res) => {
+    const req = http.request({ host: '127.0.0.1', port, method, path: '/users', headers: { 'content-type': 'application/json' } }, (res) => {
       let data = ''
       res.on('data', (chunk) => { data += chunk })
       res.on('end', () => resolve({ status: res.statusCode, body: data }))
@@ -30,7 +30,8 @@ async function main () {
   const server = express()
     .use(bodyParser.json())
     .use('/users', require('../routes/users'))
-    .listen(0)
+    .listen(0, '127.0.0.1')
+  await new Promise((resolve) => server.once('listening', resolve))
   const port = server.address().port
   try {
     await connection.getRepository('Users').insert([
