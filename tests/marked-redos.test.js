@@ -10,8 +10,13 @@ function timedRender(t, payload) {
 }
 
 test('marked renders todo content without quadratic inline.text scanning (SNYK-JS-MARKED-174116)', function (t) {
-  var result = timedRender(t, '['.repeat(32000));
-  t.ok(result.elapsed < 1000, 'rendered 32k-char payload in ' + result.elapsed + 'ms');
+  var app = timedRender(t, '['.repeat(32000));
+  t.ok(app.elapsed < 1000, 'rendered 32k-char payload in ' + app.elapsed + 'ms');
+  ['['.repeat(4990), 'a'.repeat(4990) + '@', '_a'.repeat(2495)].forEach(function (payload) {
+    var result = timedRender(t, '**b** ' + payload);
+    t.match(result.html, /<strong>b<\/strong>/, 'parsed as Markdown');
+    t.ok(result.elapsed < 250, 'rendered ' + result.html.length + '-char output in ' + result.elapsed + 'ms');
+  });
   t.end();
 });
 
