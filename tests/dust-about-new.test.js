@@ -24,7 +24,11 @@ tap.test('about_new picks layout by device', function (t) {
     render('Mobile', function (err, html) {
       t.error(err);
       t.match(html, /font-size: x-large/);
-      t.end();
+      render(['Desktop'], function (err, html) {
+        t.error(err);
+        t.match(html, /font-size: medium/);
+        t.end();
+      });
     });
   });
 });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 
-{@eq key=device value="Desktop"}
+{@eq key="{device}" value="Desktop"}
   <body style="font-size: medium; text-align: center;">
 {:else}
   <body style="font-size: x-large; text-align: center;">
