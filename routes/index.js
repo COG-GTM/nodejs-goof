@@ -38,7 +38,7 @@ exports.loginHandler = function (req, res, next) {
   const { username, password } = req.body
   if (typeof username === 'string' && typeof password === 'string' && validator.isEmail(username)) {
     User.find({ username: username, password: password }, function (err, users) {
-      if (err) return res.status(401).send()
+      if (err) return res.status(500).send()
       if (users.length > 0) {
         const redirectPage = req.body.redirectPage
         const session = req.session
