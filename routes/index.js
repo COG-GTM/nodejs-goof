@@ -23,20 +23,20 @@ exports.index = function (req, res, next) {
   Todo.
     find({}).
     sort('-updated_at').
-    exec(function (err, todos) {
-      if (err) return next(err);
-
+    exec().
+    then(function (todos) {
       res.render('index', {
         title: 'Patch TODO List',
         subhead: 'Vulnerabilities at their best',
         todos: todos,
       });
-    });
+    }).
+    catch(next);
 };
 
 exports.loginHandler = function (req, res, next) {
   if (validator.isEmail(req.body.username)) {
-    User.find({ username: req.body.username, password: req.body.password }, function (err, users) {
+    User.find({ username: req.body.username, password: req.body.password }).then(function (users) {
       if (users.length > 0) {
         const redirectPage = req.body.redirectPage
         const session = req.session
@@ -45,7 +45,7 @@ exports.loginHandler = function (req, res, next) {
       } else {
         return res.status(401).send()
       }
-    });
+    }).catch(next);
   } else {
     return res.status(401).send()
   }
@@ -172,9 +172,7 @@ exports.create = function (req, res, next) {
   new Todo({
     content: item,
     updated_at: Date.now(),
-  }).save(function (err, todo, count) {
-    if (err) return next(err);
-
+  }).save().then(function (todo) {
     /*
     res.setHeader('Data', todo.content.toString('base64'));
     res.redirect('/');
@@ -184,48 +182,41 @@ exports.create = function (req, res, next) {
     res.status(302).send(todo.content.toString('base64'));
 
     // res.redirect('/#' + todo.content.toString('base64'));
-  });
+  }).catch(next);
 };
 
 exports.destroy = function (req, res, next) {
-  Todo.findById(req.params.id, function (err, todo) {
-
-    try {
-      todo.remove(function (err, todo) {
-        if (err) return next(err);
-        res.redirect('/');
-      });
-    } catch (e) {
-    }
-  });
+  Todo.findById(req.params.id).then(function (todo) {
+    if (!todo) return res.redirect('/');
+    return todo.deleteOne().then(function () {
+      res.redirect('/');
+    });
+  }).catch(next);
 };
 
 exports.edit = function (req, res, next) {
   Todo.
     find({}).
     sort('-updated_at').
-    exec(function (err, todos) {
-      if (err) return next(err);
-
+    exec().
+    then(function (todos) {
       res.render('edit', {
         title: 'TODO',
         todos: todos,
         current: req.params.id
       });
-    });
+    }).
+    catch(next);
 };
 
 exports.update = function (req, res, next) {
-  Todo.findById(req.params.id, function (err, todo) {
-
+  Todo.findById(req.params.id).then(function (todo) {
     todo.content = req.body.content;
     todo.updated_at = Date.now();
-    todo.save(function (err, todo, count) {
-      if (err) return next(err);
-
+    return todo.save().then(function () {
       res.redirect('/');
     });
-  });
+  }).catch(next);
 };
 
 // ** express turns the cookie key to lowercase **
@@ -252,7 +243,7 @@ exports.import = function (req, res, next) {
     importedFileType = { ext: "txt", mime: "text/plain" };
   }
   if (importedFileType["mime"] === zipFileExt["mime"]) {
-    var zip = AdmZip(importFile.data);
+    var zip = new AdmZip(importFile.data);
     var extracted_path = "/tmp/extracted_files";
     zip.extractAllTo(extracted_path, true);
     data = "No backup.txt file found";
@@ -285,10 +276,9 @@ exports.import = function (req, res, next) {
       new Todo({
         content: item,
         updated_at: Date.now(),
-      }).save(function (err, todo, count) {
-        if (err) return next(err);
+      }).save().then(function (todo) {
         console.log('added ' + todo);
-      });
+      }).catch(next);
     }
   });
 
