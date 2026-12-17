@@ -4,6 +4,10 @@ var { JSDOM } = require('jsdom');
 
 var DOMPurify = createDOMPurify(new JSDOM('').window);
 
+marked.use({ renderer: { html: function ( html ){
+  return html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}}});
+
 module.exports = {
 
   renderMarkdown : function ( src ){

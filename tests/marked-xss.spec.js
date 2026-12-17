@@ -29,6 +29,12 @@ tap.test('safe markdown still renders', (t) => {
   t.end()
 })
 
+tap.test('raw HTML in a todo is shown as text', (t) => {
+  t.equal(utils.renderMarkdown('call <placeholder> now').trim(), '<p>call &lt;placeholder&gt; now</p>')
+  t.equal(utils.renderMarkdown('<style>body{display:none}</style>').trim(), '&lt;style&gt;body{display:none}&lt;/style&gt;')
+  t.end()
+})
+
 tap.test('marked is at a version without the ReDoS advisories', (t) => {
   const [major, minor, patch] = require('marked/package.json').version.split('.').map(Number)
   t.ok(major > 4 || (major === 4 && (minor > 0 || patch >= 10)))
