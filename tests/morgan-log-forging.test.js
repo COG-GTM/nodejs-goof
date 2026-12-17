@@ -18,14 +18,17 @@ test('morgan dev logger does not let request fields forge log lines', async () =
 
   const server = app.listen(0)
   await new Promise((resolve) => server.once('listening', resolve))
-  await new Promise((resolve, reject) => {
-    http.get({ port: server.address().port, path: '/' }, (res) => {
-      res.resume()
-      res.on('end', resolve)
-    }).on('error', reject)
-  })
-  await new Promise((resolve) => setImmediate(resolve))
-  server.close()
+  try {
+    await new Promise((resolve, reject) => {
+      http.get({ port: server.address().port, path: '/' }, (res) => {
+        res.resume()
+        res.on('end', resolve)
+      }).on('error', reject)
+    })
+    await new Promise((resolve) => setImmediate(resolve))
+  } finally {
+    server.close()
+  }
 
   assert.strictEqual(out.split('\n').filter(Boolean).length, 1, JSON.stringify(out))
   assert.doesNotMatch(out.replace(/\n$/, ''), /[\r\n\u2028\u2029]/)
