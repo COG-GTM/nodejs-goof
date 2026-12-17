@@ -9,6 +9,7 @@ const databases = ['goof-mongo', 'good-mysql']
 
 databases.forEach((name) => {
   const ports = compose.services[name].ports || []
+  tap.ok(ports.length > 0, `${name} still publishes a port for local development`)
   ports.forEach((mapping) => {
     tap.match(String(mapping), /^127\.0\.0\.1:/, `${name} publishes ${mapping} on loopback only`)
   })
