@@ -2,7 +2,6 @@ const utils = require('../utils');
 const mongoose = require('mongoose');
 const Todo = mongoose.model('Todo');
 const User = mongoose.model('User');
-// TODO:
 const hms = require('humanize-ms');
 const ms = require('ms');
 const streamBuffers = require('stream-buffers');
