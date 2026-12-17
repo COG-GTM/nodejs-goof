@@ -15,6 +15,7 @@ function renderAboutNew(query) {
   return new Promise((resolve, reject) => {
     const res = {
       render: (name, locals) => {
+        assert.strictEqual(name, path.basename(view));
         cons.dust(view, locals, (err, html) => (err ? reject(err) : resolve(html)));
       }
     };
