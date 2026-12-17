@@ -46,10 +46,12 @@ function postTodo(content) {
 tap.test('POST /create does not run shell commands from the image URL', function (t) {
   const marker = path.join(os.tmpdir(), 'goof-cmd-injection-' + process.pid);
   try { fs.unlinkSync(marker); } catch (e) {}
+  calls.length = 0;
 
   return postTodo('![alt text](http://127.0.0.1:1/a.png; touch ' + marker + ' "title")')
     .then(function () { return Promise.all(spawned); })
     .then(function () {
+      t.same(calls, [], 'malformed image URL is not passed to identify');
       t.notOk(fs.existsSync(marker), 'injected shell command must not execute');
       try { fs.unlinkSync(marker); } catch (e) {}
     });
