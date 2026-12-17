@@ -3,7 +3,7 @@ var EntitySchema = typeorm.EntitySchema;
 
 const Users = require("./entity/Users")
 
-typeorm.createConnection({
+const mysqlDataSource = new typeorm.DataSource({
   name: "mysql",
   type: "mysql",
   host: "localhost",
@@ -16,15 +16,12 @@ typeorm.createConnection({
   entities: [
     new EntitySchema(Users)
   ]
-}).then(() => {
+});
 
-  const dbConnection = typeorm.getConnection('mysql')
-
-  const repo = dbConnection.getRepository("Users")
+mysqlDataSource.initialize().then(() => {
+  const repo = mysqlDataSource.getRepository("Users")
   return repo
 }).then((repo) => {
-
-
   console.log('Seeding 2 users to MySQL users table: Liran (role: user), Simon (role: admin')
   const inserts = [
     repo.insert({
@@ -44,3 +41,5 @@ typeorm.createConnection({
   console.error('failed connecting and seeding users to the MySQL database')
   console.error(err)
 })
+
+module.exports = mysqlDataSource;
