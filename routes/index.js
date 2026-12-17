@@ -15,6 +15,12 @@ var validator = require('validator');
 var fileType = require('file-type');
 var AdmZip = require('adm-zip');
 var fs = require('fs');
+var path = require('path');
+
+var momentLocales = fs.readdirSync(path.join(path.dirname(require.resolve('moment')), 'locale'))
+  .filter(function (file) { return path.extname(file) === '.js'; })
+  .map(function (file) { return path.basename(file, '.js'); })
+  .concat('en');
 
 // prototype-pollution
 var _ = require('lodash');
@@ -274,8 +280,12 @@ exports.import = function (req, res, next) {
     var format = parts[3];
     var item = what;
     if (!isBlank(what)) {
-      if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
-        console.log('setting locale ' + parts[1]);
+      var tag = (locale || '').trim().toLowerCase().replace(/_/g, '-').split('-', 2);
+      for (locale = null; tag.length && !locale; tag.pop()) {
+        locale = momentLocales.indexOf(tag.join('-')) !== -1 ? tag.join('-') : null;
+      }
+      if (!isBlank(when) && momentLocales.indexOf(locale) !== -1 && !isBlank(format)) {
+        console.log('setting locale ' + locale);
         moment.locale(locale);
         var d = moment(when);
         console.log('formatting ' + d);
