@@ -18,3 +18,13 @@ test('marked still sanitizes HTML in todo content', function (t) {
   t.notMatch(html, /<script>/);
   t.end();
 });
+
+test('todo list view renders todo content through marked', function (t) {
+  var ejs = require('ejs');
+  var path = require('path');
+  var view = require('fs').readFileSync(path.join(__dirname, '..', 'views', 'index.ejs'), 'utf8');
+  var todoLink = view.match(/<a class="update-link".*<\/a>/)[0];
+  var html = ejs.render(todoLink, { todo: { _id: '1', content: '**buy milk**' }, marked: marked });
+  t.match(html, /<strong>buy milk<\/strong>/);
+  t.end();
+});
