@@ -14,4 +14,4 @@ databases.forEach((name) => {
   })
 })
 
-tap.notEqual(compose.services['good-mysql'].environment.MYSQL_ROOT_PASSWORD, 'root', 'MySQL root password is not hardcoded')
+tap.match(compose.services['good-mysql'].environment.MYSQL_ROOT_PASSWORD, /^\$\{MYSQL_ROOT_PASSWORD(:?-[^}]*)?\}$/, 'MySQL root password is read from MYSQL_ROOT_PASSWORD')
