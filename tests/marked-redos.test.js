@@ -1,35 +1,37 @@
 var test = require('tap').test;
 var marked = require('../markdown');
 
-function timedRender(payload) {
+function timedRender(t, payload) {
   var start = Date.now();
   var html = marked(payload);
-  return { html: html, elapsed: Date.now() - start };
+  var elapsed = Date.now() - start;
+  t.notMatch(html, /An error occurred/, 'rendered without a silent marked error');
+  return { html: html, elapsed: elapsed };
 }
 
 test('marked renders todo content without quadratic inline.text scanning (SNYK-JS-MARKED-174116)', function (t) {
-  var result = timedRender('['.repeat(32000));
+  var result = timedRender(t, '['.repeat(32000));
   t.ok(result.elapsed < 1000, 'rendered 32k-char payload in ' + result.elapsed + 'ms');
   t.end();
 });
 
 test('marked renders malformed link definitions without catastrophic backtracking (CVE-2022-21680)', function (t) {
-  var result = timedRender('[a]:' + ' '.repeat(2000) + 'b' + ' '.repeat(2000) + '"');
+  var result = timedRender(t, '[a]:' + ' '.repeat(2000) + 'b' + ' '.repeat(2000) + '"');
   t.ok(result.elapsed < 1000, 'rendered link definition payload in ' + result.elapsed + 'ms');
   t.end();
 });
 
 test('tables with short rows are not padded into huge cell grids', function (t) {
-  var result = timedRender('|a'.repeat(12500) + '|\n' + '|-'.repeat(12500) + '|\n' + '|\n'.repeat(25000));
+  var result = timedRender(t, '|a'.repeat(12500) + '|\n' + '|-'.repeat(12500) + '|\n' + '|\n'.repeat(25000));
   t.ok(result.elapsed < 2000, 'rendered 100k-char table payload in ' + result.elapsed + 'ms');
   t.ok(result.html.length < 200000, 'output stayed at ' + result.html.length + ' chars');
   t.end();
 });
 
 test('many paragraphs and table cells lex in linear time', function (t) {
-  var paragraphs = timedRender('a\n\n'.repeat(33000));
+  var paragraphs = timedRender(t, 'a\n\n'.repeat(33000));
   t.ok(paragraphs.elapsed < 1000, 'rendered 33k paragraphs in ' + paragraphs.elapsed + 'ms');
-  var table = timedRender('|a'.repeat(30) + '|\n' + '|-'.repeat(30) + '|\n' + ('|b'.repeat(30) + '|\n').repeat(1500));
+  var table = timedRender(t, '|a'.repeat(30) + '|\n' + '|-'.repeat(30) + '|\n' + ('|b'.repeat(30) + '|\n').repeat(1500));
   t.ok(table.elapsed < 1000, 'rendered 45k table cells in ' + table.elapsed + 'ms');
   t.end();
 });
