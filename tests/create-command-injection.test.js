@@ -47,7 +47,7 @@ tap.test('POST /create does not run shell commands from the image URL', function
   var marker = path.join(os.tmpdir(), 'goof-cmd-injection-' + process.pid);
   try { fs.unlinkSync(marker); } catch (e) {}
 
-  return postTodo('![alt text](http://example.com/a.png; touch ' + marker + ' "title")')
+  return postTodo('![alt text](http://127.0.0.1:1/a.png; touch ' + marker + ' "title")')
     .then(function () { return Promise.all(spawned); })
     .then(function () {
       t.notOk(fs.existsSync(marker), 'injected shell command must not execute');
@@ -57,7 +57,7 @@ tap.test('POST /create does not run shell commands from the image URL', function
 
 tap.test('POST /create passes the image URL to identify without a shell', function (t) {
   var marker = path.join(os.tmpdir(), 'goof-cmd-subst-' + process.pid);
-  var url = 'http://example.com/$(touch${IFS}' + marker + ').png';
+  var url = 'http://127.0.0.1:1/$(touch${IFS}' + marker + ').png';
   try { fs.unlinkSync(marker); } catch (e) {}
   calls.length = 0;
 
