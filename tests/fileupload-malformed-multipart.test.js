@@ -45,7 +45,7 @@ function post(port, body) {
   });
 }
 
-test('malformed multipart header does not crash the server', async function () {
+test('malformed multipart header does not crash the server', { timeout: 10000 }, async function () {
   const server = await startServer();
   const port = server.address().port;
   let uncaught = null;
@@ -76,24 +76,25 @@ test('malformed multipart header does not crash the server', async function () {
   }
 });
 
-test('semicolon-heavy multipart Content-Type is checked in linear time', async function () {
+test('semicolon-heavy multipart Content-Type is checked in linear time', { timeout: 10000 }, async function () {
   const server = await startServer();
   const port = server.address().port;
   try {
     // express-fileupload 1.5.2's content-type regex backtracked exponentially on this.
     const contentType = 'multipart/form-data' + ';'.repeat(30) + 'boundary=' + boundary + ';a'.repeat(30) + '!';
     const started = Date.now();
-    await new Promise(function (resolve) {
+    const res = await new Promise(function (resolve, reject) {
       const req = http.request({
         host: '127.0.0.1',
         port: port,
         path: '/import',
         method: 'POST',
         headers: { 'Content-Type': contentType, 'Content-Length': 1 },
-      }, function (res) { res.resume(); res.on('end', resolve); });
-      req.on('error', resolve);
+      }, function (res) { res.resume(); res.on('end', function () { resolve(res); }); });
+      req.on('error', reject);
       req.end('x');
     });
+    assert.ok(res.statusCode, 'expected an HTTP response');
     assert.ok(Date.now() - started < 1000, 'content-type check took ' + (Date.now() - started) + 'ms');
   } finally {
     server.close();
