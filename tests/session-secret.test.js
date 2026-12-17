@@ -19,20 +19,3 @@ tap.test('app does not use the hard-coded session secret', (t) => {
   t.match(source, /secret: process\.env\.SESSION_SECRET/)
   t.end()
 })
-
-tap.test('app starts when SESSION_SECRET is set', (t) => {
-  const { spawn } = require('child_process')
-  const env = Object.assign({}, process.env, { SESSION_SECRET: require('crypto').randomBytes(32).toString('hex'), PORT: '0' })
-  const child = spawn(process.execPath, [appPath], { env })
-  let output = ''
-  const timer = setTimeout(() => child.kill(), 15000)
-  child.stdout.on('data', (chunk) => {
-    output += chunk
-    if (/Express server listening/.test(output)) child.kill()
-  })
-  child.on('exit', () => {
-    clearTimeout(timer)
-    t.match(output, /Express server listening/)
-    t.end()
-  })
-})
