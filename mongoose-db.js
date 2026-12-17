@@ -40,6 +40,10 @@ if (mongoCFUri) {
   mongoUri = process.env.MONGODB_URI;
 }
 
+if (!/^[^:]+:\/\//.test(mongoUri)) {
+  mongoUri = 'mongodb://' + mongoUri;
+}
+
 console.log("Using Mongo URI " + mongoUri);
 
 mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
