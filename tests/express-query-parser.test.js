@@ -28,10 +28,10 @@ tap.test('query parser drops __proto__ keys (CVE-2022-24999)', async t => {
   t.same(JSON.parse(res.body), { a: { length: '100000000' } })
 })
 
-tap.test('query parser ignores Object.prototype keys instead of merging them (CVE-2022-24999)', async t => {
+tap.test('query parser keeps Object.prototype-named keys as plain fields (CVE-2022-24999)', async t => {
   const res = await request(queryApp(), '/?a[toString]=b&a[x]=1')
   t.equal(res.status, 200)
-  t.notOk(Array.isArray(JSON.parse(res.body).a), 'prototype-named key does not turn the value into an array')
+  t.same(JSON.parse(res.body), { a: { toString: 'b', x: '1' } }, 'prototype-named key is kept as a plain field, not merged into an array')
 })
 
 tap.test('res.redirect does not render the target as an HTML link (CVE-2024-43796)', async t => {
