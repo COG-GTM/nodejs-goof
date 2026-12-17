@@ -38,11 +38,11 @@ docker-compose down
 
 ### Heroku usage
 Goof requires attaching a MongoLab service to be deployed as a Heroku app. 
-That sets up the MONGOLAB_URI env var so everything after should just work. 
+That sets up the MONGOLAB_URI env var. Also set `SESSION_SECRET` (`heroku config:set SESSION_SECRET=$(openssl rand -hex 32)`); `app.json` generates one for Heroku Button deploys.
 
 ### CloudFoundry usage
 Goof requires attaching a MongoLab service and naming it "goof-mongo" to be deployed on CloudFoundry. 
-The code explicitly looks for credentials to that service. 
+The code explicitly looks for credentials to that service. Set `SESSION_SECRET` too (`cf set-env <app> SESSION_SECRET $(openssl rand -hex 32)`).
 
 ### Cleanup
 To bulk delete the current list of TODO items from the DB run:
@@ -160,7 +160,7 @@ app.use(session({
 }))
 ```
 
-As you can see, the session `secret` used to sign the session is a hardcoded sensitive information inside the code.
+As you can see, the session `secret` used to sign the session is a hardcoded sensitive information inside the code. (This repo has since been fixed: `app.js` now reads `process.env.SESSION_SECRET` and exits at startup if it is unset.)
 
 First attempt to fix it, can be to move it out to a config file such as:
 ```js
@@ -200,7 +200,7 @@ For the agent to report back to your snyk account on the vulnerabilities it dete
 
 To run the Node.js app with runtime monitoring:
 ```bash
-SNYK_PROJECT_ID=<PROJECT_ID> npm start
+SESSION_SECRET=<SECRET> SNYK_PROJECT_ID=<PROJECT_ID> npm start
 ```
 
 ** The app will continue to work normally even if it's not provided a project id
