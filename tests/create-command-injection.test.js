@@ -5,7 +5,9 @@ const mongoose = require('mongoose');
 const execCalls = [];
 const execFileCalls = [];
 childProcess.exec = function (cmd) { execCalls.push(cmd); };
-childProcess.execFile = function (file, args) { execFileCalls.push([file, args]); };
+childProcess.execFile = function (file, args, options) {
+  execFileCalls.push(typeof options === 'object' && options.shell ? [file, args, options] : [file, args]);
+};
 
 mongoose.model('Todo', new mongoose.Schema({ content: Buffer, updated_at: Date }));
 mongoose.model('User', new mongoose.Schema({ username: String, password: String }));
