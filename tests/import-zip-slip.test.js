@@ -19,6 +19,8 @@ function fakeRes() {
 tap.test('import rejects zip entries that escape the extraction folder', function (t) {
   var outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'goof-zip-slip-'));
   var outsideFile = path.join(outsideDir, 'pwned');
+  var insideFile = path.join('/tmp/extracted_files', 'backup.txt');
+  fs.rmSync(insideFile, { force: true });
   var zip = new AdmZip();
   zip.addFile('backup.txt', Buffer.from('safe'));
   zip.addFile('placeholder', Buffer.from('pwned'));
@@ -35,6 +37,7 @@ tap.test('import rejects zip entries that escape the extraction folder', functio
 
   t.equal(res.statusCode, 400);
   t.notOk(fs.existsSync(outsideFile), 'no file written outside /tmp/extracted_files');
+  t.notOk(fs.existsSync(insideFile), 'rejected archive is not extracted at all');
   fs.rmSync(outsideDir, { recursive: true, force: true });
   t.end();
 });
