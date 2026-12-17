@@ -18,7 +18,6 @@ var methodOverride = require('method-override');
 var logger = require('morgan');
 var errorHandler = require('errorhandler');
 var optional = require('optional');
-var marked = require('marked');
 var fileUpload = require('express-fileupload');
 var dust = require('dustjs-linkedin');
 var dustHelpers = require('dustjs-helpers');
@@ -27,6 +26,7 @@ const hbs = require('hbs')
 
 var app = express();
 var routes = require('./routes');
+var utils = require('./utils');
 var routesUsers = require('./routes/users.js')
 
 // all environments
@@ -72,8 +72,7 @@ app.use('/users', routesUsers)
 app.use(st({ path: './public', url: '/public' }));
 
 // Add the option to output (sanitized!) markdown
-marked.setOptions({ sanitize: true });
-app.locals.marked = marked;
+app.locals.marked = utils.renderMarkdown;
 
 // development only
 if (app.get('env') == 'development') {
