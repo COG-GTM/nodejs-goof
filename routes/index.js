@@ -47,7 +47,9 @@ exports.loginHandler = function (req, res, next) {
       } else {
         return res.status(401).send()
       }
-    }).catch(next);
+    }).catch(function () {
+      return res.status(401).send();
+    });
   } else {
     return res.status(401).send()
   }
@@ -193,7 +195,9 @@ exports.destroy = function (req, res, next) {
     return todo.deleteOne().then(function () {
       res.redirect('/');
     });
-  }).catch(next);
+  }).catch(function () {
+    return res.redirect('/');
+  });
 };
 
 exports.edit = function (req, res, next) {
@@ -213,12 +217,15 @@ exports.edit = function (req, res, next) {
 
 exports.update = function (req, res, next) {
   Todo.findById(req.params.id).then(function (todo) {
+    if (!todo) return res.redirect('/');
     todo.content = req.body.content;
     todo.updated_at = Date.now();
     return todo.save().then(function () {
       res.redirect('/');
     });
-  }).catch(next);
+  }).catch(function () {
+    return res.redirect('/');
+  });
 };
 
 // ** express turns the cookie key to lowercase **
