@@ -22,17 +22,20 @@ test('marked renders malformed link definitions without catastrophic backtrackin
 });
 
 test('tables with short rows are not padded into huge cell grids', function (t) {
-  var result = timedRender(t, '|a'.repeat(12500) + '|\n' + '|-'.repeat(12500) + '|\n' + '|\n'.repeat(25000));
-  t.ok(result.elapsed < 2000, 'rendered 100k-char table payload in ' + result.elapsed + 'ms');
-  t.ok(result.html.length < 200000, 'output stayed at ' + result.html.length + ' chars');
+  var result = timedRender(t, '|a'.repeat(600) + '|\n' + '|-'.repeat(600) + '|\n' + '|\n'.repeat(1200));
+  t.ok(result.elapsed < 1000, 'rendered 4.8k-char table payload in ' + result.elapsed + 'ms');
+  t.ok(result.html.length < 10000, 'output stayed at ' + result.html.length + ' chars');
   t.end();
 });
 
-test('many paragraphs and table cells lex in linear time', function (t) {
-  var paragraphs = timedRender(t, 'a\n\n'.repeat(33000));
-  t.ok(paragraphs.elapsed < 1000, 'rendered 33k paragraphs in ' + paragraphs.elapsed + 'ms');
-  var table = timedRender(t, '|a'.repeat(30) + '|\n' + '|-'.repeat(30) + '|\n' + ('|b'.repeat(30) + '|\n').repeat(1500));
-  t.ok(table.elapsed < 1000, 'rendered 45k table cells in ' + table.elapsed + 'ms');
+test('long todos with quadratic inline patterns render as escaped text', function (t) {
+  var email = timedRender(t, 'a'.repeat(100000) + '@');
+  t.ok(email.elapsed < 1000, 'rendered 100k-char email scan payload in ' + email.elapsed + 'ms');
+  var emphasis = timedRender(t, '_a'.repeat(50000));
+  t.ok(emphasis.elapsed < 1000, 'rendered 100k-char emphasis payload in ' + emphasis.elapsed + 'ms');
+  var html = marked('**' + 'a'.repeat(5000) + '** <script>alert(1)</script>');
+  t.notMatch(html, /<strong>|<script>/);
+  t.match(html, /&lt;script&gt;/);
   t.end();
 });
 

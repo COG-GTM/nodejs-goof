@@ -3,17 +3,6 @@ var marked = require('marked').marked;
 // Output (sanitized!) markdown
 marked.setOptions({ sanitize: true, silent: true });
 
-// marked 4.x drains its inline queue with Array#shift, which is O(n) per call,
-// so text with many paragraphs or table cells lexes in quadratic time.
-marked.Lexer.prototype.lex = function (src) {
-  this.blockTokens(src.replace(/\r\n|\r/g, '\n'), this.tokens);
-  for (var i = 0; i < this.inlineQueue.length; i++) {
-    this.inlineTokens(this.inlineQueue[i].src, this.inlineQueue[i].tokens);
-  }
-  this.inlineQueue = [];
-  return this.tokens;
-};
-
 marked.use({
   tokenizer: {
     // marked pads every row to the header width, so a few KB of short rows can
@@ -28,4 +17,14 @@ marked.use({
   }
 });
 
-module.exports = marked;
+// Some inline rules in marked 4.x (e.g. email autolinks) still scan in
+// quadratic time, so long todos are shown as escaped plain text instead.
+var MAX_MARKDOWN_LENGTH = 5000;
+
+module.exports = function (src) {
+  if (src.length > MAX_MARKDOWN_LENGTH) {
+    return '<p>' + src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;') + '</p>';
+  }
+  return marked(src);
+};
