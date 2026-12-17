@@ -21,7 +21,8 @@ router.get('/', async (req, res, next) => {
 
     return res.json(results)
   } catch (err) {
-    next(err)
+    console.error(err)
+    return res.sendStatus(500)
   }
 })
 
