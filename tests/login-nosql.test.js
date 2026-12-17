@@ -1,6 +1,9 @@
 // Regression test for mongoose CVE-2019-17426 and NoSQL injection on POST /login.
 // Requires a running MongoDB: `npx tap tests/login-nosql.test.js`
-process.env.MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost/goof-login-test';
+// Always uses a dedicated test database so app data is never touched.
+delete process.env.VCAP_SERVICES;
+delete process.env.MONGOLAB_URI;
+process.env.MONGODB_URI = process.env.GOOF_TEST_MONGODB_URI || 'mongodb://localhost/goof-login-test';
 
 const tap = require('tap');
 const mongoose = require('mongoose');
@@ -8,7 +11,7 @@ require('../mongoose-db');
 const routes = require('../routes');
 const User = mongoose.model('User');
 
-const ADMIN = { username: 'admin@snyk.io', password: 'SuperSecretPassword' };
+const ADMIN = { username: 'login-test@example.com', password: 'test-password' };
 
 function login(body) {
   return new Promise((resolve, reject) => {
@@ -24,7 +27,7 @@ function login(body) {
 
 tap.test('setup', async () => {
   if (mongoose.connection.readyState !== 1) await new Promise((r) => mongoose.connection.once('open', r));
-  await User.deleteMany({});
+  await User.deleteMany({ username: ADMIN.username });
   await new User(ADMIN).save();
 });
 
@@ -52,6 +55,6 @@ tap.test('operator objects in username are rejected', async (t) => {
 });
 
 tap.test('teardown', async () => {
-  await User.deleteMany({});
+  await User.deleteMany({ username: ADMIN.username });
   await mongoose.disconnect();
 });
