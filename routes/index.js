@@ -136,13 +136,13 @@ function parse(todo) {
     var time = t.slice(reminder + remindToken.length);
     time = time.replace(/\n$/, '');
 
-    var period = hms(time);
+    var period = time.length > 0 && time.length <= 100 ? hms(time) : undefined;
 
     console.log('period: ' + period);
 
     // remove it
     t = t.slice(0, reminder);
-    if (typeof period != 'undefined') {
+    if (period >= 0) {
       t += ' [' + ms(period) + ']';
     }
   }
