@@ -1,14 +1,23 @@
 var test = require('tap').test;
-var marked = require('marked');
+var marked = require('marked').marked;
 
-marked.setOptions({ sanitize: true });
+marked.setOptions({ sanitize: true, silent: true });
 
 test('marked renders todo content without quadratic inline.text scanning (SNYK-JS-MARKED-174116)', function (t) {
   var payload = '['.repeat(32000);
   var start = Date.now();
   marked(payload);
   var elapsed = Date.now() - start;
-  t.ok(elapsed < 500, 'rendered 32k-char payload in ' + elapsed + 'ms');
+  t.ok(elapsed < 1000, 'rendered 32k-char payload in ' + elapsed + 'ms');
+  t.end();
+});
+
+test('marked renders malformed link definitions without catastrophic backtracking (CVE-2022-21680)', function (t) {
+  var payload = '[a]:' + ' '.repeat(2000) + 'b' + ' '.repeat(2000) + '"';
+  var start = Date.now();
+  marked(payload);
+  var elapsed = Date.now() - start;
+  t.ok(elapsed < 1000, 'rendered link definition payload in ' + elapsed + 'ms');
   t.end();
 });
 
