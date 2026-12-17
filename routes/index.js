@@ -142,7 +142,7 @@ function parse(todo) {
 
     // remove it
     t = t.slice(0, reminder);
-    if (typeof period != 'undefined') {
+    if (period >= 0) {
       t += ' [' + ms(period) + ']';
     }
   }

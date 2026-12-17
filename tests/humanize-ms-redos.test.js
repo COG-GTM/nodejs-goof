@@ -57,3 +57,11 @@ tap.test('create skips a crafted 50 KB reminder quickly', function (t) {
     t.end();
   });
 });
+
+tap.test('create ignores a negative reminder', function (t) {
+  createTodo('call mom in -5 minutes', function (err, saved) {
+    t.error(err);
+    t.equal(saved, 'call mom');
+    t.end();
+  });
+});
