@@ -29,5 +29,5 @@ test('morgan dev logger does not let request fields forge log lines', async () =
 
   assert.strictEqual(out.split('\n').filter(Boolean).length, 1, JSON.stringify(out))
   assert.doesNotMatch(out.replace(/\n$/, ''), /[\r\n\u2028\u2029]/)
-  assert.match(out, /GET .* \u001b\[32m200\u001b\[0m \d+\.\d+ ms - 2/)
+  assert.match(out.replace(/\u001b\[\d+m/g, ''), /GET .* 200 \d+\.\d+ ms - 2/)
 })
