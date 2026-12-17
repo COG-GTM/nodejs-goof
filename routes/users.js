@@ -1,8 +1,8 @@
 
-var express = require('express')
-var mysqlDataSource = require("../typeorm-db");
+const express = require('express')
+const mysqlDataSource = require("../typeorm-db");
 
-var router = express.Router()
+const router = express.Router()
 module.exports = router
 
 router.get('/', async (req, res, next) => {

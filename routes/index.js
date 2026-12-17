@@ -1,23 +1,23 @@
-var utils = require('../utils');
-var mongoose = require('mongoose');
-var Todo = mongoose.model('Todo');
-var User = mongoose.model('User');
+const utils = require('../utils');
+const mongoose = require('mongoose');
+const Todo = mongoose.model('Todo');
+const User = mongoose.model('User');
 // TODO:
-var hms = require('humanize-ms');
-var ms = require('ms');
-var streamBuffers = require('stream-buffers');
-var readline = require('readline');
-var moment = require('moment');
-var exec = require('child_process').exec;
-var validator = require('validator');
+const hms = require('humanize-ms');
+const ms = require('ms');
+const streamBuffers = require('stream-buffers');
+const readline = require('readline');
+const moment = require('moment');
+const exec = require('child_process').exec;
+const validator = require('validator');
 
 // zip-slip
-var fileType = require('file-type');
-var AdmZip = require('adm-zip');
-var fs = require('fs');
+const fileType = require('file-type');
+const AdmZip = require('adm-zip');
+const fs = require('fs');
 
 // prototype-pollution
-var _ = require('lodash');
+const _ = require('lodash');
 
 exports.index = function (req, res, next) {
   Todo.
@@ -132,15 +132,15 @@ exports.logout = function (req, res, next) {
 }
 
 function parse(todo) {
-  var t = todo;
+  let t = todo;
 
-  var remindToken = ' in ';
-  var reminder = t.toString().indexOf(remindToken);
+  const remindToken = ' in ';
+  const reminder = t.toString().indexOf(remindToken);
   if (reminder > 0) {
-    var time = t.slice(reminder + remindToken.length);
+    let time = t.slice(reminder + remindToken.length);
     time = time.replace(/\n$/, '');
 
-    var period = hms(time);
+    const period = hms(time);
 
     console.log('period: ' + period);
 
@@ -156,10 +156,10 @@ function parse(todo) {
 exports.create = function (req, res, next) {
   // console.log('req.body: ' + JSON.stringify(req.body));
 
-  var item = req.body.content;
-  var imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
+  let item = req.body.content;
+  const imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
   if (typeof (item) == 'string' && item.match(imgRegex)) {
-    var url = item.match(imgRegex)[1];
+    const url = item.match(imgRegex)[1];
     console.log('found img: ' + url);
 
     exec('identify ' + url, function (err, stdout, stderr) {
@@ -244,16 +244,16 @@ exports.import = function (req, res, next) {
     return;
   }
 
-  var importFile = req.files.importFile;
-  var data;
-  var importedFileType = fileType(importFile.data);
-  var zipFileExt = { ext: "zip", mime: "application/zip" };
+  const importFile = req.files.importFile;
+  let data;
+  let importedFileType = fileType(importFile.data);
+  const zipFileExt = { ext: "zip", mime: "application/zip" };
   if (importedFileType === null) {
     importedFileType = { ext: "txt", mime: "text/plain" };
   }
   if (importedFileType["mime"] === zipFileExt["mime"]) {
-    var zip = new AdmZip(importFile.data);
-    var extracted_path = "/tmp/extracted_files";
+    const zip = new AdmZip(importFile.data);
+    const extracted_path = "/tmp/extracted_files";
     zip.extractAllTo(extracted_path, true);
     data = "No backup.txt file found";
     fs.readFile('backup.txt', 'ascii', function (err, data) {
@@ -264,20 +264,20 @@ exports.import = function (req, res, next) {
   } else {
     data = importFile.data.toString('ascii');
   }
-  var lines = data.split('\n');
+  const lines = data.split('\n');
   lines.forEach(function (line) {
-    var parts = line.split(',');
-    var what = parts[0];
+    const parts = line.split(',');
+    const what = parts[0];
     console.log('importing ' + what);
-    var when = parts[1];
-    var locale = parts[2];
-    var format = parts[3];
-    var item = what;
+    const when = parts[1];
+    const locale = parts[2];
+    const format = parts[3];
+    let item = what;
     if (!isBlank(what)) {
       if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
         console.log('setting locale ' + parts[1]);
         moment.locale(locale);
-        var d = moment(when);
+        const d = moment(when);
         console.log('formatting ' + d);
         item += ' [' + d.format(format) + ']';
       }
