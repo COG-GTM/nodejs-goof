@@ -7,7 +7,7 @@ const ms = require('ms');
 const streamBuffers = require('stream-buffers');
 const readline = require('readline');
 const moment = require('moment');
-const exec = require('child_process').exec;
+const execFile = require('child_process').execFile;
 const validator = require('validator');
 
 // zip-slip
@@ -158,15 +158,17 @@ exports.create = function (req, res, next) {
   let item = req.body.content;
   const imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
   if (typeof (item) == 'string' && item.match(imgRegex)) {
-    const url = item.match(imgRegex)[1];
+    const url = item.match(imgRegex)[1].trim();
     console.log('found img: ' + url);
 
-    exec('identify ' + url, function (err, stdout, stderr) {
-      console.log(err);
-      if (err !== null) {
-        console.log('Error (' + err + '):' + stderr);
-      }
-    });
+    if (validator.isURL(url, { protocols: ['http', 'https'], require_protocol: true })) {
+      execFile('identify', [url], function (err, stdout, stderr) {
+        console.log(err);
+        if (err !== null) {
+          console.log('Error (' + err + '):' + stderr);
+        }
+      });
+    }
 
   } else {
     item = parse(item);
