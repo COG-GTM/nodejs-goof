@@ -158,7 +158,7 @@ exports.create = function (req, res, next) {
   let item = req.body.content;
   const imgRegex = /\!\[alt text\]\((http.*)\s\".*/;
   if (typeof (item) == 'string' && item.match(imgRegex)) {
-    const url = item.match(imgRegex)[1];
+    const url = item.match(imgRegex)[1].trim();
     console.log('found img: ' + url);
 
     if (validator.isURL(url, { protocols: ['http', 'https'], require_protocol: true })) {
