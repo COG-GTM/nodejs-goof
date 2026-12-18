@@ -90,8 +90,10 @@ exports.get_account_details = function(req, res, next) {
 }
 
 exports.save_account_details = function(req, res, next) {
-  // get the profile details from the JSON
-	const profile = req.body
+  // get the profile details from the JSON; copy only the form fields so the
+  // request body cannot set hbs view options such as `layout`
+	const { firstname, lastname, country, phone, email } = req.body
+	const profile = { firstname, lastname, country, phone, email }
   // validate the input
   if (validator.isEmail(profile.email, { allow_display_name: true })
     // allow_display_name allows us to receive input as:
