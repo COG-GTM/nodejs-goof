@@ -5,7 +5,7 @@ const http = require('http');
 const path = require('path');
 const st = require('st');
 
-const mount = st({ path: path.join(__dirname, '..', 'public'), url: '/public', cache: false });
+const mount = st({ path: path.join(__dirname, '..', 'public'), url: '/public' });
 const server = http.createServer((req, res) => {
   if (!mount(req, res)) { res.statusCode = 404; res.end('not found'); }
 });
