@@ -1,11 +1,18 @@
 // Regression test for CHAR-200 / sfind-22fc203f: marked sanitize-bypass XSS
 // (CVE-2016-10531) and ReDoS (CVE-2022-21680, CVE-2022-21681), fixed in marked 4.0.10.
+const fs = require('fs');
+const path = require('path');
 const t = require('tap');
 const markedModule = require('marked');
 const markedVersion = require('marked/package.json').version;
 
 const marked = markedModule.marked || markedModule;
 marked.setOptions({ sanitize: true }); // same options as app.js
+
+t.test('app.js renders todos with marked sanitize enabled', async t => {
+  const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  t.match(appSource, /marked\.setOptions\(\{\s*sanitize:\s*true\s*\}\)/);
+});
 
 t.test('resolved marked version is >= 4.0.10', async t => {
   const [major, minor, patch] = markedVersion.split('.').map(Number);
