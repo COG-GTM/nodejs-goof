@@ -1,0 +1,57 @@
+// CHAR-198: regression guard for lodash prototype pollution (CVE-2018-3721,
+// CVE-2018-16487, CVE-2019-10744, CVE-2020-8203) and template injection
+// (CVE-2021-23337). Runs without MongoDB.
+const t = require('tap');
+const mongoose = require('mongoose');
+const _ = require('lodash');
+
+mongoose.model('Todo', new mongoose.Schema({}));
+mongoose.model('User', new mongoose.Schema({}));
+const routes = require('../routes');
+
+function fakeRes() {
+  return {
+    statusCode: 200,
+    body: undefined,
+    status(code) { this.statusCode = code; return this; },
+    send(body) { this.body = body; return this; },
+  };
+}
+
+t.afterEach(() => {
+  delete Object.prototype.canDelete;
+  delete Object.prototype.polluted;
+});
+
+t.test('lodash resolves to a patched version (>= 4.17.21)', async (t) => {
+  const [major, minor, patch] = _.VERSION.split('.').map(Number);
+  t.ok(major > 4 || (major === 4 && (minor > 17 || (minor === 17 && patch >= 21))), `lodash ${_.VERSION}`);
+});
+
+t.test('PUT /chat with __proto__ payload does not pollute Object.prototype', async (t) => {
+  const add = fakeRes();
+  routes.chat.add({
+    body: {
+      auth: { name: 'user', password: 'pwd' },
+      message: JSON.parse('{"text":"hi","__proto__":{"canDelete":true}}'),
+    },
+  }, add);
+  t.same(add.body, { ok: true });
+  t.equal(({}).canDelete, undefined);
+
+  const del = fakeRes();
+  routes.chat.delete({ body: { auth: { name: 'user', password: 'pwd' }, messageId: 1 } }, del);
+  t.equal(del.statusCode, 403);
+});
+
+t.test('deep-merge helpers ignore prototype keys', async (t) => {
+  _.merge({}, JSON.parse('{"__proto__":{"polluted":true}}'));
+  _.defaultsDeep({}, JSON.parse('{"constructor":{"prototype":{"polluted":true}}}'));
+  _.zipObjectDeep(['__proto__.polluted'], [true]);
+  _.set({}, '__proto__.polluted', true);
+  t.equal(({}).polluted, undefined);
+});
+
+t.test('_.template rejects code in the variable option', async (t) => {
+  t.throws(() => _.template('', { variable: '){process.exit(1)}; with(obj' }));
+});
