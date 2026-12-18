@@ -21,7 +21,6 @@ const optional = require('optional');
 const { marked } = require('marked');
 const fileUpload = require('express-fileupload');
 const dust = require('dustjs-linkedin');
-const dustHelpers = require('dustjs-helpers');
 const cons = require('consolidate');
 const hbs = require('hbs')
 
@@ -34,7 +33,6 @@ app.set('port', process.env.PORT || 3001);
 app.engine('ejs', ejsEngine);
 app.engine('dust', cons.dust);
 app.engine('hbs', hbs.__express);
-cons.dust.helpers = dustHelpers;
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 app.use(logger('dev'));
