@@ -84,6 +84,11 @@ test('POST /import rejects a zip with a backslash ..\\ entry', async function ()
   assert.deepStrictEqual(result, { sent: 'Invalid zip entry path.' });
 });
 
+test('POST /import rejects a file entry that resolves to the extraction folder itself', async function () {
+  const result = await callImport(rawZip([['.', 'blocks-future-imports']]));
+  assert.deepStrictEqual(result, { sent: 'Invalid zip entry path.' });
+});
+
 test('POST /import still accepts a zip with safe entry names and a ./ root entry', async function () {
   const safeName = 'zip-slip-safe-' + process.pid + '-' + Date.now() + '.txt';
   const extracted = path.join('/tmp/extracted_files', safeName);
