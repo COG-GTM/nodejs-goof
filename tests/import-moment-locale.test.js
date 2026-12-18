@@ -38,7 +38,7 @@ t.test('moment resolves to a version without CVE-2022-24785/CVE-2022-31129', asy
 t.test('/import ignores a path traversal locale', async function (t) {
   const items = importText('a,2020-01-02,' + traversal + ',YYYY');
   t.notOk(global.char183Pwned, 'staged payload was not required');
-  t.same(items, ['a'], 'line imported without applying the locale');
+  t.same(items, ['a [2020]'], 'line imported with the default en locale');
 });
 
 t.test('moment.locale rejects traversal names directly', async function (t) {
@@ -52,6 +52,7 @@ t.test('/import still formats known locales', async function (t) {
   t.same(importText('c,2020-01-02,en-gb,L'), ['c [02/01/2020]']);
   t.same(importText('d,2020-01-02,en_GB,L'), ['d [02/01/2020]']);
   t.same(importText('e,2020-01-02,fr-FR,LL'), ['e [2 janvier 2020]']);
+  t.same(importText('f,2020-01-02,zh-Hant-TW,LL'), ['f [January 2, 2020]']);
   moment.locale('en');
 });
 

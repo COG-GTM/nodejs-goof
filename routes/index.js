@@ -277,11 +277,11 @@ exports.import = function (req, res, next) {
     console.log('importing ' + what);
     const when = parts[1];
     const tag = (parts[2] || '').trim().toLowerCase().replace(/_/g, '-').split('-', 2);
-    const locale = [tag.join('-'), tag[0]].find(function (l) { return momentLocales.has(l); });
+    const locale = [tag.join('-'), tag[0]].find(function (l) { return momentLocales.has(l); }) || 'en';
     const format = parts[3];
     let item = what;
     if (!isBlank(what)) {
-      if (!isBlank(when) && locale && !isBlank(format)) {
+      if (!isBlank(when) && !isBlank(parts[2]) && !isBlank(format)) {
         console.log('setting locale ' + parts[1]);
         moment.locale(locale);
         const d = moment(when);
