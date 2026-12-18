@@ -30,9 +30,9 @@ t.before(function () {
 });
 t.teardown(function () { fs.rmSync(payloadDir, { recursive: true, force: true }); });
 
-t.test('moment resolves to a version without CVE-2022-24785/CVE-2022-31129', async function (t) {
-  const [major, minor, patch] = moment.version.split('.').map(Number);
-  t.ok(major > 2 || (major === 2 && (minor > 29 || (minor === 29 && patch >= 4))), 'moment ' + moment.version + ' >= 2.29.4');
+t.test('moment resolves to the declared ^2.31.0 floor', async function (t) {
+  const [major, minor] = moment.version.split('.').map(Number);
+  t.ok(major === 2 && minor >= 31, 'moment ' + moment.version + ' >= 2.31.0');
 });
 
 t.test('/import ignores a path traversal locale', async function (t) {
