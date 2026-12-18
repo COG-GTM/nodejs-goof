@@ -25,11 +25,13 @@ Note: You *have* to use an old version of MongoDB version due to some of these o
 You can also run the MongoDB server individually via Docker, such as:
 
 ```sh
-docker run --rm -p 27017:27017 mongo:3
+docker run --rm -p 127.0.0.1:27017:27017 mongo:3
 ```
 
 ## Running with docker-compose
+Copy `.env.example` to `.env` and set the database credentials first; the database ports are only published on `127.0.0.1`. If you ran the stack before with the old `root/root` setup, run `docker-compose rm -s -f -v goof-mongo good-mysql` after creating `.env`: both databases must re-initialize to pick up the new credentials, so their existing data is deleted.
 ```bash
+cp .env.example .env && chmod 600 .env  # then edit .env
 docker-compose up --build
 docker-compose down
 ```
