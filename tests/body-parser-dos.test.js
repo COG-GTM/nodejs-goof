@@ -31,3 +31,33 @@ test('urlencoded parser rejects deeply nested payloads (CVE-2024-45590)', async 
     server.close();
   }
 });
+
+test('app parser config (json + flat urlencoded) still delivers fields', async () => {
+  const app = express();
+  app.use(bodyParser.json());
+  app.use(bodyParser.urlencoded({ extended: false }));
+  app.post('/', (req, res) => res.json(req.body));
+  const server = app.listen(0);
+  const post = (contentType, body) => new Promise((resolve, reject) => {
+    const req = http.request({
+      port: server.address().port,
+      method: 'POST',
+      headers: { 'Content-Type': contentType, 'Content-Length': Buffer.byteLength(body) }
+    }, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => resolve(JSON.parse(data)));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+  try {
+    assert.deepStrictEqual(
+      { ...await post('application/x-www-form-urlencoded', 'username=admin&password=x&a[b]=c') },
+      { username: 'admin', password: 'x', 'a[b]': 'c' }
+    );
+    assert.deepStrictEqual(await post('application/json', '{"content":"buy milk"}'), { content: 'buy milk' });
+  } finally {
+    server.close();
+  }
+});
