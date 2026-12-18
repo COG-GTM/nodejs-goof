@@ -12,7 +12,8 @@
     "start": "NODE_OPTIONS=--openssl-legacy-provider node app.js",
     "build": "browserify -r jquery > public/js/bundle.js",
     "cleanup": "mongo express-todo --eval 'db.todos.remove({});'",
-    "test": "snyk test"
+    "test": "snyk test",
+    "test:unit": "tap --disable-coverage tests/import-moment-locale.test.js"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",
@@ -34,7 +35,7 @@
     "lodash": "^4.18.0",
     "marked": "^4.0.10",
     "method-override": "latest",
-    "moment": "^2.30.1",
+    "moment": "^2.31.0",
     "mongodb": "^7.8.0",
     "mongoose": "^9.13.6",
     "morgan": "latest",
