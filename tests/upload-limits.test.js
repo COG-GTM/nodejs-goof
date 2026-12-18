@@ -24,13 +24,17 @@ http.createServer = createServer;
 
 app.post('/upload-probe', (req, res) => res.json({
   fields: Object.keys(req.files),
+  bodyFields: Object.keys(req.body).length,
   size: req.files.importFile.size
 }));
 
 const MAX = 5 * 1024 * 1024;
 
-const upload = (port, urlPath, bytes, extraFiles = 0) => {
+const upload = (port, urlPath, bytes, extraFiles = 0, textFields = 0) => {
   const form = new FormData();
+  for (let i = 0; i < textFields; i++) {
+    form.append(`field${i}`, 'x');
+  }
   form.append('importFile', new Blob([Buffer.alloc(bytes, 'a')]), 'todos.txt');
   for (let i = 0; i < extraFiles; i++) {
     form.append(`extra${i}`, new Blob([Buffer.alloc(bytes, 'b')]), `extra${i}.txt`);
@@ -46,11 +50,15 @@ t.test('express-fileupload upload limits', async (t) => {
 
   const ok = await upload(port, '/upload-probe', MAX - 1);
   t.equal(ok.status, 200, 'file under the limit is accepted');
-  t.same(await ok.json(), { fields: ['importFile'], size: MAX - 1 });
+  t.same(await ok.json(), { fields: ['importFile'], bodyFields: 0, size: MAX - 1 });
 
   const many = await upload(port, '/upload-probe', MAX - 1, 3);
   t.equal(many.status, 200);
-  t.same(await many.json(), { fields: ['importFile'], size: MAX - 1 }, 'files beyond the first are not buffered');
+  t.same(await many.json(), { fields: ['importFile'], bodyFields: 0, size: MAX - 1 }, 'files beyond the first are not buffered');
+
+  const manyFields = await upload(port, '/upload-probe', 1, 0, 50);
+  t.equal(manyFields.status, 200);
+  t.equal((await manyFields.json()).bodyFields, 10, 'text fields beyond 10 are not buffered');
 
   const tooBig = await upload(port, '/import', MAX + 1);
   t.equal(tooBig.status, 413, 'file over the limit is rejected with 413 on /import');
