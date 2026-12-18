@@ -29,7 +29,7 @@ docker run --rm -p 127.0.0.1:27017:27017 mongo:3
 ```
 
 ## Running with docker-compose
-Copy `.env.example` to `.env` and set the database credentials first; the database ports are only published on `127.0.0.1`. If you ran the stack before with the old `root/root` setup, run `docker-compose down -v` first so MySQL re-initializes with the new password.
+Copy `.env.example` to `.env` and set the database credentials first; the database ports are only published on `127.0.0.1`. If you ran the stack before with the old `root/root` setup, run `docker-compose rm -s -f -v good-mysql` after creating `.env` so only the MySQL container and its data are reset and it re-initializes with the new password.
 ```bash
 cp .env.example .env  # then edit .env
 docker-compose up --build
