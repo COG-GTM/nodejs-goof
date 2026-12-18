@@ -79,10 +79,21 @@ test('POST /import rejects a zip with a ../ entry and writes nothing outside /tm
   }
 });
 
-test('POST /import still accepts a zip with safe entry names', async function () {
-  const result = await callImport(rawZip([['backup.txt', 'safe']]));
-  assert.deepStrictEqual(result, { redirected: '/' });
-  assert.strictEqual(fs.readFileSync('/tmp/extracted_files/backup.txt', 'ascii'), 'safe');
+test('POST /import rejects a zip with a backslash ..\\ entry', async function () {
+  const result = await callImport(rawZip([['..\\zip-slip-' + process.pid + '.txt', 'pwned']]));
+  assert.deepStrictEqual(result, { sent: 'Invalid zip entry path.' });
+});
+
+test('POST /import still accepts a zip with safe entry names and a ./ root entry', async function () {
+  const safeName = 'zip-slip-safe-' + process.pid + '-' + Date.now() + '.txt';
+  const extracted = path.join('/tmp/extracted_files', safeName);
+  try {
+    const result = await callImport(rawZip([['./', ''], [safeName, 'safe']]));
+    assert.deepStrictEqual(result, { redirected: '/' });
+    assert.strictEqual(fs.readFileSync(extracted, 'ascii'), 'safe');
+  } finally {
+    fs.rmSync(extracted, { force: true });
+  }
 });
 
 test('adm-zip extractAllTo keeps ../ entries inside the target folder', function () {
