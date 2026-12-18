@@ -14,6 +14,7 @@ const validator = require('validator');
 const fileType = require('file-type');
 const AdmZip = require('adm-zip');
 const fs = require('fs');
+const path = require('path');
 
 // prototype-pollution
 const _ = require('lodash');
@@ -253,6 +254,17 @@ exports.import = function (req, res, next) {
   if (importedFileType["mime"] === zipFileExt["mime"]) {
     const zip = new AdmZip(importFile.data);
     const extracted_path = "/tmp/extracted_files";
+    const hasUnsafeEntry = zip.getEntries().some(function (entry) {
+      const target = path.resolve(extracted_path, entry.entryName.replace(/\\/g, '/'));
+      if (target === extracted_path) {
+        return !entry.isDirectory;
+      }
+      return !target.startsWith(extracted_path + path.sep);
+    });
+    if (hasUnsafeEntry) {
+      res.send('Invalid zip entry path.');
+      return;
+    }
     zip.extractAllTo(extracted_path, true);
     data = "No backup.txt file found";
     fs.readFile('backup.txt', 'ascii', function (err, data) {
