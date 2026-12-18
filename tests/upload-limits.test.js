@@ -22,13 +22,19 @@ http.createServer = (handler) => {
 require('../app.js');
 http.createServer = createServer;
 
-app.post('/upload-probe', (req, res) => res.json({ size: req.files.importFile.size }));
+app.post('/upload-probe', (req, res) => res.json({
+  fields: Object.keys(req.files),
+  size: req.files.importFile.size
+}));
 
 const MAX = 5 * 1024 * 1024;
 
-const upload = (port, urlPath, bytes) => {
+const upload = (port, urlPath, bytes, extraFiles = 0) => {
   const form = new FormData();
   form.append('importFile', new Blob([Buffer.alloc(bytes, 'a')]), 'todos.txt');
+  for (let i = 0; i < extraFiles; i++) {
+    form.append(`extra${i}`, new Blob([Buffer.alloc(bytes, 'b')]), `extra${i}.txt`);
+  }
   return fetch(`http://127.0.0.1:${port}${urlPath}`, { method: 'POST', body: form });
 };
 
@@ -40,7 +46,11 @@ t.test('express-fileupload upload limits', async (t) => {
 
   const ok = await upload(port, '/upload-probe', MAX - 1);
   t.equal(ok.status, 200, 'file under the limit is accepted');
-  t.same(await ok.json(), { size: MAX - 1 });
+  t.same(await ok.json(), { fields: ['importFile'], size: MAX - 1 });
+
+  const many = await upload(port, '/upload-probe', MAX - 1, 3);
+  t.equal(many.status, 200);
+  t.same(await many.json(), { fields: ['importFile'], size: MAX - 1 }, 'files beyond the first are not buffered');
 
   const tooBig = await upload(port, '/import', MAX + 1);
   t.equal(tooBig.status, 413, 'file over the limit is rejected with 413 on /import');
