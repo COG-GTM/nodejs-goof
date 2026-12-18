@@ -2,6 +2,11 @@
  * Module dependencies.
  */
 
+if (!process.env.SESSION_SECRET) {
+  console.error('SESSION_SECRET environment variable is required');
+  process.exit(1);
+}
+
 // mongoose setup
 require('./mongoose-db');
 require('./typeorm-db')
@@ -40,7 +45,7 @@ app.set('view engine', 'ejs');
 app.use(logger('dev'));
 app.use(methodOverride());
 app.use(session({
-  secret: 'keyboard cat',
+  secret: process.env.SESSION_SECRET,
   name: 'connect.sid',
   cookie: { path: '/' }
 }))

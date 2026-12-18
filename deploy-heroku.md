@@ -31,6 +31,12 @@
 heroku addons:create mongolab:sandbox
 ```
 
+8. Set the session secret (the app refuses to start without it):
+
+```
+heroku config:set SESSION_SECRET=$(openssl rand -hex 32)
+```
+
 9. Push the Goof app to be deployed on the heroku platform
 
 ```
