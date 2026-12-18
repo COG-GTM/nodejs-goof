@@ -7,6 +7,7 @@ const ms = require('ms');
 const streamBuffers = require('stream-buffers');
 const readline = require('readline');
 const moment = require('moment');
+const path = require('path');
 const exec = require('child_process').exec;
 const validator = require('validator');
 
@@ -14,6 +15,12 @@ const validator = require('validator');
 const fileType = require('file-type');
 const AdmZip = require('adm-zip');
 const fs = require('fs');
+
+const momentLocales = new Set(['en'].concat(
+  fs.readdirSync(path.join(path.dirname(require.resolve('moment')), 'locale'))
+    .filter(function (f) { return f.endsWith('.js'); })
+    .map(function (f) { return f.slice(0, -3); })
+));
 
 // prototype-pollution
 const _ = require('lodash');
@@ -269,11 +276,12 @@ exports.import = function (req, res, next) {
     const what = parts[0];
     console.log('importing ' + what);
     const when = parts[1];
-    const locale = parts[2];
+    const tag = (parts[2] || '').trim().toLowerCase().replace(/_/g, '-').split('-', 2);
+    const locale = [tag.join('-'), tag[0]].find(function (l) { return momentLocales.has(l); }) || 'en';
     const format = parts[3];
     let item = what;
     if (!isBlank(what)) {
-      if (!isBlank(when) && !isBlank(locale) && !isBlank(format)) {
+      if (!isBlank(when) && !isBlank(parts[2]) && !isBlank(format)) {
         console.log('setting locale ' + parts[1]);
         moment.locale(locale);
         const d = moment(when);
