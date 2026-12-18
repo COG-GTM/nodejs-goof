@@ -145,7 +145,7 @@ function parse(todo) {
 
     // remove it
     t = t.slice(0, reminder);
-    if (typeof period != 'undefined') {
+    if (Number.isFinite(period)) {
       t += ' [' + ms(period) + ']';
     }
   }
