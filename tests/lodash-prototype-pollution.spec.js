@@ -4,6 +4,7 @@
 const t = require('tap');
 const mongoose = require('mongoose');
 const _ = require('lodash');
+const semver = require('semver');
 
 mongoose.model('Todo', new mongoose.Schema({}));
 mongoose.model('User', new mongoose.Schema({}));
@@ -24,8 +25,16 @@ t.afterEach(() => {
 });
 
 t.test('lodash resolves to a patched version (>= 4.17.21)', async (t) => {
-  const [major, minor, patch] = _.VERSION.split('.').map(Number);
-  t.ok(major > 4 || (major === 4 && (minor > 17 || (minor === 17 && patch >= 21))), `lodash ${_.VERSION}`);
+  t.ok(semver.gte(_.VERSION, '4.17.21'), `lodash ${_.VERSION}`);
+});
+
+t.test('every lodash copy in package-lock.json is patched', async (t) => {
+  const { packages } = require('../package-lock.json');
+  const copies = Object.keys(packages).filter((p) => p === 'node_modules/lodash' || p.endsWith('/node_modules/lodash'));
+  t.ok(copies.length > 0);
+  for (const p of copies) {
+    t.ok(semver.gte(packages[p].version, '4.17.21'), `${p}@${packages[p].version}`);
+  }
 });
 
 t.test('PUT /chat with __proto__ payload does not pollute Object.prototype', async (t) => {
