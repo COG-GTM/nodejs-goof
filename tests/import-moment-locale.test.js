@@ -1,5 +1,6 @@
 const t = require('tap');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const mongoose = require('mongoose');
 const moment = require('moment');
@@ -13,7 +14,7 @@ Todo.prototype.save = function () {
 };
 const routes = require('../routes');
 
-const payloadDir = '/tmp/extracted_files';
+const payloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'char183-'));
 const payloadFile = payloadDir + '/char183.js';
 const traversal = path.relative(path.join(path.dirname(require.resolve('moment')), 'locale'), payloadDir + '/char183');
 
@@ -25,10 +26,9 @@ function importText(text) {
 }
 
 t.before(function () {
-  fs.mkdirSync(payloadDir, { recursive: true });
   fs.writeFileSync(payloadFile, 'global.char183Pwned = true;\n');
 });
-t.teardown(function () { fs.rmSync(payloadFile, { force: true }); });
+t.teardown(function () { fs.rmSync(payloadDir, { recursive: true, force: true }); });
 
 t.test('moment resolves to a version without CVE-2022-24785/CVE-2022-31129', async function (t) {
   const [major, minor, patch] = moment.version.split('.').map(Number);
@@ -50,6 +50,8 @@ t.test('moment.locale rejects traversal names directly', async function (t) {
 t.test('/import still formats known locales', async function (t) {
   t.same(importText('b,2020-01-02,FR,LL'), ['b [2 janvier 2020]']);
   t.same(importText('c,2020-01-02,en-gb,L'), ['c [02/01/2020]']);
+  t.same(importText('d,2020-01-02,en_GB,L'), ['d [02/01/2020]']);
+  t.same(importText('e,2020-01-02,fr-FR,LL'), ['e [2 janvier 2020]']);
   moment.locale('en');
 });
 
