@@ -41,7 +41,7 @@ if (mongoCFUri) {
   mongoUri = process.env.MONGODB_URI;
 }
 
-console.log("Using Mongo URI " + mongoUri.replace(/\/\/[^@\/]*@/, "//***@"));
+console.log("Using Mongo URI " + mongoUri.replace(/\/\/[^@]*@/, "//***@"));
 
 mongoose.connect(mongoUri).catch(function (err) {
   console.error('MongoDB connection error:', err);
