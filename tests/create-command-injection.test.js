@@ -14,8 +14,9 @@ mongoose.model('Todo').prototype.save = function () {
 
 const identifyCalls = [];
 const realExecFile = childProcess.execFile;
-childProcess.execFile = function (file, args) {
-  identifyCalls.push([file].concat(args));
+childProcess.execFile = function (file, args, options) {
+  const shell = typeof options === 'object' && options !== null && Boolean(options.shell);
+  identifyCalls.push([file].concat(args, shell ? ['<shell>'] : []));
   return realExecFile.apply(this, arguments);
 };
 
