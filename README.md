@@ -92,6 +92,8 @@ curl -X 'POST' --cookie c.txt --cookie-jar c.txt -H 'Content-Type: application/j
 curl -X 'POST' --cookie c.txt --cookie-jar c.txt -H 'Content-Type: application/json' --data-binary '{"email": "admin@snyk.io", "firstname": "admin", "lastname": "admin", "country": "IL", "phone": "+972551234123",  "layout": "./../package.json"}' 'http://localhost:3001/account_details'
 ```
 
+> **Fixed:** `save_account_details` now copies only the form fields (`firstname`, `lastname`, `country`, `phone`, `email`) into the render context, so the `layout` proof-of-concept above no longer works (CHAR-199, CVE-2021-32822).
+
 Actually, there's even another vulnerability in this code.
 The `validator` library that we use has several known regular expression denial of service vulnerabilities. One of them, is associated with the email regex, which if validated with the `{allow_display_name: true}` option then we can trigger a denial of service for this route:
 
