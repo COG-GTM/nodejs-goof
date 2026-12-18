@@ -255,8 +255,8 @@ exports.import = function (req, res, next) {
     const zip = new AdmZip(importFile.data);
     const extracted_path = "/tmp/extracted_files";
     const hasUnsafeEntry = zip.getEntries().some(function (entry) {
-      const target = path.resolve(extracted_path, entry.entryName);
-      return !target.startsWith(extracted_path + path.sep);
+      const target = path.resolve(extracted_path, entry.entryName.replace(/\\/g, '/'));
+      return target !== extracted_path && !target.startsWith(extracted_path + path.sep);
     });
     if (hasUnsafeEntry) {
       res.send('Invalid zip entry path.');
