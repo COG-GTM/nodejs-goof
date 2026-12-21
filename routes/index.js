@@ -139,7 +139,7 @@ function parse(todo) {
     let time = t.slice(reminder + remindToken.length);
     time = time.replace(/\n$/, '');
 
-    const period = hms(time);
+    const period = time ? hms(time) : undefined;
 
     console.log('period: ' + period);
 
