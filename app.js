@@ -71,8 +71,24 @@ app.use('/users', routesUsers)
 // Static
 app.use(st({ path: './public', url: '/public' }));
 
-// Add the option to output (sanitized!) markdown
-marked.setOptions({ sanitize: true });
+// Add the option to output (sanitized!) markdown.
+// marked >= 8 dropped the `sanitize` option, so escape raw HTML and drop
+// links/images unless they are relative or use http(s)/mailto.
+const isUnsafeUrl = (href) =>
+  !/^(?:https?:|mailto:|[^:&/?#]*(?:[/?#]|$))/i.test(String(href).replace(/[\u0000-\u0020\u007f]/g, ''));
+marked.use({
+  renderer: {
+    html({ text }) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    },
+    link(token) {
+      return isUnsafeUrl(token.href) ? this.parser.parseInline(token.tokens) : false;
+    },
+    image(token) {
+      return isUnsafeUrl(token.href) ? token.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : false;
+    }
+  }
+});
 app.locals.marked = marked;
 
 // development only
